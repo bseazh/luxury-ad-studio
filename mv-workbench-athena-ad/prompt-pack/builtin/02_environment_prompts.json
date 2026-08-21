@@ -1,0 +1,37 @@
+[
+  {
+    "id": "env_dark_studio",
+    "name": "暗室 · 琥珀单点光",
+    "aspect": "16:9",
+    "prompt": "Dark minimalist studio space, single amber point light slowly revealing an ancient gold Athena coin pendant on dark velvet, surrounding area in deep shadow, only the helmeted Athena relief visible, laser-etched holographic rainbow light catching on the coin surface, dust particles in the light beam, dramatic chiaroscuro, warm amber 2800K spotlight, deep black negative space, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "env_athenian_workshop",
+    "name": "公元前5世纪雅典铸币工坊",
+    "aspect": "16:9",
+    "prompt": "Interior of a 5th century BC Athenian goldsmith workshop, stone chamber with low arched ceiling, central forge with glowing coals and gold crucible, hammer and anvil for striking coin reliefs, gold leaf sheets on a worn wooden table, terracotta oil lamps on stone walls, warm firelight 2800K casting dramatic shadows, gold dust particles in light beams, low saturation warm bronze tone, cinematic wide shot, 24mm lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "env_parthenon",
+    "name": "雅典卫城神庙内殿",
+    "aspect": "16:9",
+    "prompt": "Interior of the Parthenon naos, towering marble columns, a distant statue of Athena in gold and ivory impression, rows of oil lamps casting warm light, marble floor reflections, olive wood altar, dust particles in bronze light beams, sacred calm atmosphere, low saturation warm tone, cinematic wide angle, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "env_luxury_office",
+    "name": "高级办公室 · 晨光",
+    "aspect": "16:9",
+    "prompt": "Modern luxury corner office, floor-to-ceiling windows with soft morning city skyline, warm natural window light streaming in, mahogany desk with contract documents and fountain pen, leather chair, minimal art on walls, muted ivory and walnut palette, old money aesthetic, quiet confidence, cinematic realism, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "env_black_podium",
+    "name": "终幕 · 纯黑展台",
+    "aspect": "16:9",
+    "prompt": "Pure black background, dark velvet pedestal, single gold ancient Athena coin pendant displayed with the chain coiled elegantly beside the coin, warm amber spotlight from above, laser-etched holographic rainbow light flowing across the relief surface, extreme minimal luxury product hero scene, no text, no logo, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "char_modern_wearer",
+    "name": "现代佩戴者",
+    "role": "唯一现代女性主角",
+    "prompt": "A 30-year-old East Asian woman, intelligent composed face with defined jawline, warm determined eyes, sleek black hair in a low chignon, minimal elegant makeup, wearing a tailored ivory silk blouse, wearing a gold ancient Athena coin pendant necklace resting at the collarbone, the pendant has laser-etched Athena relief with subtle rainbow reflection, standing in warm morning window light, calm confident gaze, editorial luxury portrait, 85mm lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "char_modern_hands",
+    "name": "现代佩戴者 · 手部锁骨",
+    "role": "扣项链与锁骨特写",
+    "prompt": "Extreme close-up of elegant East Asian woman's hands fastening a gold ancient Athena coin pendant necklace around her neck, slender fingers with nude nail polish, silk blouse collar, gold chain catching morning light, coin relief detail visible with subtle laser-etched rainbow reflection, soft window light, shallow depth of field, luxury jewelry photography, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "char_priestess",
+    "name": "古希腊女祭司",
+    "role": "千年流转佩戴者",
+    "prompt": "Close-up of ancient Greek priestess's hand holding a gold Athena coin pendant to her neck, white peplos fabric, olive leaf golden diadem partially visible, marble interior, oil lamp light, warm bronze 2800K, graceful sacred gesture, 85mm lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "char_goldsmith",
+    "name": "雅典金匠双手",
+    "role": "铸币者",
+    "prompt": "Close-up of ancient Greek goldsmith's worn calloused hands hammering an Athena coin relief into a gold coin blank on an anvil, sparks and gold dust flying, warm forge firelight 2800K, hammer frozen at the moment of impact, metal texture extremely detailed, 85mm lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "char_roman",
+    "name": "罗马元老院女性",
+    "role": "掌权者",
+    "prompt": "Close-up of a Roman senator woman's hand wearing an ancient Athena coin pendant on a gold chain, white marble background, toga fabric, golden bronze 3000K light, poised authoritative gesture, refined old-world power, 85mm lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "char_renaissance",
+    "name": "文艺复兴女画家",
+    "role": "创造者",
+    "prompt": "Close-up of a Renaissance woman painter's neck with a gold Athena coin pendant, dark red velvet dress collar, oil paint on fingers near the collarbone, candlelight 3200K, painterly shadows, tactile velvet and gold contrast, 85mm lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "char_victorian",
+    "name": "维多利亚珠宝匣",
+    "role": "坚守者意象",
+    "prompt": "Close-up of a Victorian lady's dark velvet jewelry box with a gold Athena coin pendant among pearls, aged gold patina, gas lamp light 3400K, antique luxury, tactile velvet interior, 100mm macro lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "char_wwii_medic",
+    "name": "二战女军医",
+    "role": "逆行者",
+    "prompt": "Close-up of a WWII female army medic's olive drab uniform pocket with a gold Athena coin pendant tucked inside, dog tags nearby, warm field lamp light 3200K, quiet bravery, worn fabric texture, 85mm lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  },
+  {
+    "id": "char_2000s_programmer",
+    "name": "千禧年女程序员",
+    "role": "答案寻找者",
+    "prompt": "Close-up of a 2000s woman programmer's collarbone with a gold Athena coin pendant, CRT monitor blue glow mixed with warm desk lamp light, keyboard bokeh in the foreground, focused late-night atmosphere, 85mm lens, cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k. Product identity lock: one gold ancient Athena coin pendant necklace, helmeted Athena relief on the coin face, fine carved gold texture, olive branch and owl symbolism where visible, subtle laser-etched holographic rainbow reflection, K-gold chain, premium old-money jewelry feeling. Keep the coin circular, elegant, and consistent across shots.",
+    "negative_prompt": "ugly, deformed, noisy, blurry, low quality, overexposed, oversaturated, neon colors, cartoon, anime, 3d render, watermark, text, logo, signature, subtitles, captions, UI, extra fingers, malformed hands, bad anatomy, jpeg artifacts, duplicated necklace, fake coin details"
+  }
+]

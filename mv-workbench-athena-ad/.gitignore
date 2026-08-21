@@ -1,0 +1,10 @@
+config.json
+config.local.json
+config.private.json
+.env
+.env.local
+server.log
+mv-workbench-output/
+mv-workbench-projects/
+__pycache__/
+*.pyc

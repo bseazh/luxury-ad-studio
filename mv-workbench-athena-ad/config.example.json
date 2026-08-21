@@ -1,0 +1,70 @@
+{
+  "gemini_api_key": "",
+  "gemini_api_keys": [],
+  "bailian_api_key": "",
+  "kie_api_key": "",
+  "volcengine_api_key": "",
+  "volcengine_seedance_model": "doubao-seedance-2-0-260128",
+  "default_image_provider": "gemini",
+  "gemini_image_model": "nano-banana-pro-preview",
+  "public_url_upload": {
+    "enabled": false,
+    "provider": "tos",
+    "bucket": "YOUR_TOS_BUCKET",
+    "region": "cn-beijing",
+    "endpoint": "tos-cn-beijing.volces.com",
+    "access_key_id": "YOUR_TOS_AK",
+    "access_key_secret": "YOUR_TOS_SK",
+    "prefix": "mv-workbench-refs",
+    "public_base_url": "",
+    "expires": 86400,
+    "acl": ""
+  },
+  "openai_next_base_url": "https://api.openai-next.com",
+  "openai_next_api_key": "YOUR_OPENAI_NEXT_API_KEY",
+  "openai_next_seedance_model": "doubao-seedance-2-0-260128",
+  "openai_next_resolution": "720p",
+  "deepseek_api_key": "YOUR_DEEPSEEK_API_KEY",
+  "deepseek_base_url": "https://api.deepseek.com",
+  "deepseek_model": "deepseek-chat",
+  "default_video_provider": "openai-next-seedance2",
+  "default_video_resolution": "720p",
+  "video_api": {
+    "provider": "openai-next-seedance2",
+    "base_url": "https://api.openai-next.com",
+    "create_path": "/v1/video/generations",
+    "query_path": "/v1/video/generations/{task_id}",
+    "model": "doubao-seedance-2-0-260128",
+    "api_key": "YOUR_OPENAI_NEXT_API_KEY",
+    "resolution": "720p",
+    "ratio": "16:9",
+    "generate_audio": false,
+    "watermark": false
+  },
+  "image_api": {
+    "provider": "bltcy-image",
+    "provider_id": "bltcy-image",
+    "name": "柏拉图AI 绘图模型",
+    "provider_name": "柏拉图AI 绘图模型",
+    "url": "https://api.bltcy.ai/v1/images/generations",
+    "api_key": "YOUR_BLT_CY_IMAGE_API_KEY",
+    "model": "gpt-4o-image",
+    "supports_reference_images": true,
+    "size": "1024x576",
+    "force_size": "1024x576",
+    "headers": {
+      "Authorization": "Bearer {api_key}",
+      "Content-Type": "application/json"
+    },
+    "payload": {
+      "model": "{model}",
+      "prompt": "{prompt}",
+      "size": "{size}",
+      "reference_images": "{reference_image_urls}"
+    },
+    "image_url_path": "data.0.url",
+    "image_base64_path": "data.0.b64_json",
+    "timeout": 300,
+    "max_retries": 3
+  }
+}

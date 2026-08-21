@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MV Workbench · 歌曲到音乐视频</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/theme.css">
+<link rel="stylesheet" href="static/css/app.css">
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-logo">🎬 MV Workbench</div>
+  <div class="topbar-spacer"></div>
+  <button class="topbar-link" id="mvThemeToggle" type="button" title="切换深浅主题" aria-label="切换深浅主题" style="cursor:pointer;">☾</button>
+  <a class="topbar-link" href="/ad-workbench.html" target="_blank" title="打开90秒商品广告工作台">商品广告工作台</a>
+  <a class="topbar-link" href="/real-person-workbench.html" target="_blank" title="打开真人参考库">真人参考库</a>
+  <button class="project-chip" data-mv-action="toggleProjectPanel" title="项目管理">项目：<span id="projectTitleChip">未命名</span></button>
+  <div class="project-panel" id="projectPanel">
+    <div class="project-row">
+      <input type="text" id="projectTitleInput" placeholder="项目名" data-mv-input-action="updateProjectTitle" />
+      <button class="btn btn-primary" style="padding:8px 12px;font-size:12px;" data-mv-action="saveCurrentProject" data-mv-args='[true]'>保存</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:8px;">
+      <button class="btn btn-secondary" style="padding:7px 12px;font-size:12px;" data-mv-action="newProject">新建项目</button>
+      <button class="btn btn-secondary" style="padding:7px 12px;font-size:12px;" data-mv-action="renameCurrentProject">重命名</button>
+      <button class="btn btn-ghost" style="padding:7px 12px;font-size:12px;" data-mv-action="refreshProjectList">刷新列表</button>
+    </div>
+    <div class="project-status" id="projectStatus">项目会在关键步骤自动保存</div>
+    <div class="project-list" id="projectList"></div>
+  </div>
+  <button class="prompt-vault-toggle" data-mv-action="togglePromptVault" title="更多工具" aria-label="更多工具">...</button>
+</div>
+
+<!-- Project Start Screen -->
+<div class="start-screen" id="projectStartScreen">
+  <div class="start-inner">
+    <div class="start-title">选择 MV 项目</div>
+    <div class="start-subtitle">打开已有项目继续制作，或创建一个新的 MV 项目。</div>
+    <div class="start-create">
+      <input type="text" id="startProjectTitle" placeholder="新项目名称，例如：霓虹追梦" />
+      <button class="btn btn-primary" data-mv-action="createProjectFromStart">新建并打开</button>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+      <div style="font-size:12px; color:var(--text-dim); font-weight:600;">已有项目</div>
+      <button class="btn btn-ghost" style="padding:5px 10px;font-size:12px;" data-mv-action="refreshProjectList">刷新</button>
+    </div>
+    <div class="start-list" id="startProjectList"></div>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-steps" id="progressSteps">
+    <div class="step-item active" id="si-1" data-mv-action="stepTabClick" data-mv-args='[1]'>
+      <div class="step-dot active" id="sd-1">1</div>
+      <div class="step-label">歌曲输入</div>
+    </div>
+    <div class="step-line" id="sl-1"></div>
+    <div class="step-item" id="si-2" data-mv-action="stepTabClick" data-mv-args='[2]'>
+      <div class="step-dot" id="sd-2">2</div>
+      <div class="step-label">故事场景</div>
+    </div>
+    <div class="step-line" id="sl-2"></div>
+    <div class="step-item" id="si-3" data-mv-action="stepTabClick" data-mv-args='[3]'>
+      <div class="step-dot" id="sd-3">3</div>
+      <div class="step-label">角色设定</div>
+    </div>
+    <div class="step-line" id="sl-3"></div>
+    <div class="step-item" id="si-4" data-mv-action="stepTabClick" data-mv-args='[4]'>
+      <div class="step-dot" id="sd-4">4</div>
+      <div class="step-label">故事板</div>
+    </div>
+    <div class="step-line" id="sl-4"></div>
+    <div class="step-item" id="si-5" data-mv-action="stepTabClick" data-mv-args='[5]'>
+      <div class="step-dot" id="sd-5">5</div>
+      <div class="step-label">视频</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════════════════════════════════
+     STEP 1: 歌曲来源
+═══════════════════════════════════════════ -->
+<div class="step-panel active" id="step-1">
+  <div class="step-header">
+    <h2>歌曲来源</h2>
+    <p>选一条路，AI 帮你完成剩下的</p>
+  </div>
+
+  <!-- ── 顶层 2选1 ── -->
+  <div id="step1ModeChoice" style="display:flex; gap:12px; margin-bottom:8px;">
+    <div class="step1-mode-card generate" data-mv-action="selectStep1Mode" data-mv-args='["generate"]'>
+      <div style="font-size:36px; margin-bottom:10px;">✦</div>
+      <div style="font-size:15px; font-weight:700; color:var(--gold); margin-bottom:8px;">文生歌</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.8;">描述感觉或故事<br>AI 生成方案 + 歌词<br>Suno 全新创作</div>
+    </div>
+    <div class="step1-mode-card cover" data-mv-action="selectStep1Mode" data-mv-args='["cover"]'>
+      <div style="font-size:36px; margin-bottom:10px;">↺</div>
+      <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:8px;">韵律翻唱</div>
+      <div style="font-size:12px; color:var(--text-muted); line-height:1.8;">上传纯音乐 mp3<br>AI 配上新歌词<br>Suno 沿用旋律演唱</div>
+    </div>
+  </div>
+
+  <!-- ── 文生歌 面板 ── -->
+  <div id="step1PanelGenerate" style="display:none;">
+  <button data-mv-action="selectStep1Mode" data-mv-args='[null]' style="background:none; border:none; color:var(--text-muted); font-size:12px; cursor:pointer; padding:0; margin-bottom:16px;">← 返回选择</button>
+
+  <div class="card">
+    <div class="card-title">你想表达什么？</div>
+    <div style="margin-bottom:14px;">
+      <div style="font-size:12px; color:var(--text-dim); margin-bottom:8px;">可以是一句话、几个词、一段故事，或者你脑子里的画面</div>
+      <textarea id="songKeywords" rows="3" placeholder="例：一个女孩在毕业前夜坐末班车离开城市，窗外下雨，但她不是悲伤，是终于要去新的地方了。" style="font-size:15px; padding:14px; width:100%; resize:vertical; box-sizing:border-box;"></textarea>
+    </div>
+    <div style="margin-top:8px;">
+      <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">每行选一个，组合出你想要的感觉 ↓</div>
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">心情</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","孤独"]'>孤独</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","心动"]'>心动</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","愤怒"]'>愤怒</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","释然"]'>释然</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","迷茫"]'>迷茫</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","温柔"]'>温柔</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","狂喜"]'>狂喜</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","怀念"]'>怀念</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","遗憾"]'>遗憾</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","不甘"]'>不甘</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","治愈"]'>治愈</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","勇敢"]'>勇敢</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","松弛"]'>松弛</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","破碎"]'>破碎</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","暧昧"]'>暧昧</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","清醒"]'>清醒</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","反叛"]'>反叛</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","希望"]'>希望</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","释怀"]'>释怀</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","宿命感"]'>宿命感</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","热血"]'>热血</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","明朗"]'>明朗</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","自信"]'>自信</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","闪耀"]'>闪耀</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","自由"]'>自由</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","奔赴"]'>奔赴</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","成长"]'>成长</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","逆袭"]'>逆袭</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","坚定"]'>坚定</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","灿烂"]'>灿烂</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","元气"]'>元气</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","胜利感"]'>胜利感</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","新生"]'>新生</button>
+        <button class="btn btn-ghost chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["mood","无畏"]'>无畏</button>
+      </div>
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">场景</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","城市夜晚"]'>城市夜晚</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","海边"]'>海边</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","教室"]'>教室</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","公路"]'>公路</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","雨天"]'>雨天</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","屋顶"]'>屋顶</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","森林"]'>森林</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","地铁"]'>地铁</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","天桥"]'>天桥</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","便利店"]'>便利店</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","车站"]'>车站</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","机场"]'>机场</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","旧公寓"]'>旧公寓</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","舞台后台"]'>舞台后台</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","霓虹街巷"]'>霓虹街巷</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","废弃工厂"]'>废弃工厂</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","雪地"]'>雪地</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","花店"]'>花店</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","医院走廊"]'>医院走廊</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","日落操场"]'>日落操场</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","出租车后座"]'>出租车后座</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","梦境空间"]'>梦境空间</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","晨光操场"]'>晨光操场</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","毕业礼堂"]'>毕业礼堂</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","图书馆"]'>图书馆</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","篮球场"]'>篮球场</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","音乐节现场"]'>音乐节现场</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","录音棚"]'>录音棚</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","排练室"]'>排练室</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","天台日出"]'>天台日出</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","山顶"]'>山顶</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","草原"]'>草原</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","湖边"]'>湖边</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","樱花街道"]'>樱花街道</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","游乐园"]'>游乐园</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","美术馆"]'>美术馆</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","玻璃温室"]'>玻璃温室</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","城市天际线"]'>城市天际线</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","跨海大桥"]'>跨海大桥</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","清晨市场"]'>清晨市场</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","星空露台"]'>星空露台</button>
+        <button class="btn btn-ghost chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["scene","未来城市"]'>未来城市</button>
+      </div>
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">节奏</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","慢热渐强"]'>慢热渐强</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","突然爆发"]'>突然爆发</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","循环反复"]'>循环反复</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","安静收尾"]'>安静收尾</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","一路高能"]'>一路高能</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","低语开场"]'>低语开场</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","副歌炸裂"]'>副歌炸裂</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","层层推进"]'>层层推进</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","忽近忽远"]'>忽近忽远</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","断裂重组"]'>断裂重组</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","半拍摇晃"]'>半拍摇晃</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","空拍留白"]'>空拍留白</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","尾奏回响"]'>尾奏回响</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","开场即燃"]'>开场即燃</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","稳步上扬"]'>稳步上扬</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","逐段升温"]'>逐段升温</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","冲刺爆发"]'>冲刺爆发</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","热烈合唱"]'>热烈合唱</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","鼓点推进"]'>鼓点推进</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","跳跃律动"]'>跳跃律动</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","轻快奔跑"]'>轻快奔跑</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","闪回穿插"]'>闪回穿插</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","快慢交替"]'>快慢交替</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","情绪拉满"]'>情绪拉满</button>
+        <button class="btn btn-ghost chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleIdeaChip" data-mv-args='["rhythm","终章高光"]'>终章高光</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:12px; align-items:center; margin-bottom:16px;">
+    <button class="btn btn-primary" data-mv-action="generateSongPlans" id="planBtn">
+      ✦ 给我看看方案
+    </button>
+    <div id="planLoading" style="display:none;">
+      <div class="loading"><div class="spinner"></div>正在构思三个方向...</div>
+    </div>
+  </div>
+
+  <div id="songPlansResult" style="display:none;">
+    <div style="font-size:13px; color:var(--text-dim); margin-bottom:12px;">选一个你喜欢的方向 ↓</div>
+    <div id="songPlanCards" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+
+  <div id="selectedPlanDisplay" style="display:none;">
+    <div class="card" style="border-color:var(--gold); background:rgba(232,197,71,0.04);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+        <div>
+          <div style="font-size:11px; color:var(--gold); font-weight:700; letter-spacing:1px; margin-bottom:4px;">已选方案</div>
+          <div style="font-size:16px; font-weight:700;" id="selectedPlanTitle"></div>
+        </div>
+        <button class="btn btn-ghost" style="font-size:12px; padding:6px 12px;" data-mv-action="resetPlanSelection">重新选</button>
+      </div>
+      <div style="font-size:13px; color:var(--text-dim); margin-bottom:12px;" id="selectedPlanDesc"></div>
+      <div style="background:var(--bg3); border-radius:8px; padding:14px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">歌词预览</div>
+          <button class="btn btn-ghost" style="font-size:11px; padding:3px 10px;" data-mv-action="copyLyrics" id="copyLyricsBtn">复制</button>
+        </div>
+        <div style="font-size:13px; line-height:2; white-space:pre-wrap; color:var(--text);" id="selectedPlanLyrics"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="sunoCard" style="border-color:var(--gold); background:linear-gradient(135deg, rgba(232,197,71,0.04) 0%, transparent 60%);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="font-size:20px;">♪</div>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--gold);">Suno 歌曲生成</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">生成后可在所有步骤中参考播放</div>
+        </div>
+      </div>
+    </div>
+    <div id="sunoTabPanelGenerate">
+      <button data-mv-action="selectSunoMode" data-mv-args='[null]' style="background:none; border:none; color:var(--text-muted); font-size:12px; cursor:pointer; padding:0; margin-bottom:14px;">← 返回</button>
+
+      <!-- 模型选择 -->
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:5px;">模型</div>
+        <select id="sunoModel" style="width:200px; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:6px 8px; font-size:12px;">
+          <option value="V4_5">V4.5（稳定，推荐）</option>
+          <option value="V4_5PLUS">V4.5 Plus</option>
+          <option value="V5">V5</option>
+          <option value="V5_5">V5.5（最新）</option>
+        </select>
+      </div>
+
+      <!-- 曲风快速标签 -->
+      <div id="sunoCustomArea" style="margin-bottom:12px;">
+        <div style="margin-bottom:10px;">
+          <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">
+            曲风 / 情绪标签
+            <span style="color:var(--text-muted);">（直接影响 Suno 编曲风格，必须填写）</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Indie Pop"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Indie Pop</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Bedroom Pop"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Bedroom Pop</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Folk"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Folk 民谣</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Chinese Traditional"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">古风</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Jazz, Laid-back"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Jazz</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["R&amp;B, Sensual"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">R&B</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Hip Hop, Rap"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Hip Hop</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["EDM, Energetic, Drop"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">EDM</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Lo-fi, Chill"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Lo-fi</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Dark Rock"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Dark Rock</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Pop Punk, Contrast"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Pop Punk</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Dream Pop, Ethereal"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Dream Pop</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Cyberpunk, Synth"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Synth</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Ballad"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Ballad</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Acoustic"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Acoustic</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Soul"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Soul</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Bossa Nova"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Bossa Nova</span>
+          </div>
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">情绪 / 人声 / 乐器</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Melancholic"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Melancholic</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Healing, Soft, Gentle"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Healing</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Energetic"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Energetic</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Nostalgic"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Nostalgic</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Dreamy"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Dreamy</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Uplifting"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Uplifting</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Dark"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Dark</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Slow Burn"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Slow Burn</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Chinese Female Vocal"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">中文女声</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Chinese Male Vocal"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">中文男声</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Sweet, Cute, Female"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">甜美少女</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Powerful, Female, Bold"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">御姐气场</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Piano"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Piano</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Guitar"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Guitar</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Strings"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Strings</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["808 Bass"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">808 Bass</span>
+            <span class="style-chip" data-mv-action="toggleGenChip" data-mv-args='["Ambient"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Ambient</span>
+          </div>
+          <input id="sunoStyleTags" type="text"
+            style="width:100%; background:var(--bg3); border:1px solid var(--gold); color:var(--text); border-radius:6px; padding:7px 10px; font-size:12px; box-sizing:border-box;"
+            placeholder="例：Indie Pop, Bedroom Pop, Ambient, Folk, Chinese Female Vocal, Melancholic"
+            data-mv-input-action="updateSunoStyleInput" />
+          <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">
+            英文逗号分隔 · 曲风 + 语种 + 人声 + 情绪 · 不要写句子，只写 Suno 风格标签
+          </div>
+        </div>
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:5px;">
+          歌词
+          <span style="color:var(--text-muted);">（实测每行约 10-14s · 1分钟≈5-6行实际歌词，不含标签行）</span>
+          <span id="lyricLineCount" style="float:right; font-weight:600;">0 行 ≈ 0s</span>
+        </div>
+        <textarea id="sunoLyrics" rows="10" data-mv-input-action="updateSunoLyricsInput" style="width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:8px; font-size:12px; resize:vertical; box-sizing:border-box;" placeholder="[Verse]&#10;第一段歌词第一行&#10;第一段歌词第二行&#10;&#10;[Pre-Chorus]&#10;预副歌第一行&#10;预副歌第二行&#10;&#10;[Chorus]&#10;副歌第一行&#10;副歌第二行&#10;&#10;[Verse 2]&#10;第二段歌词第一行&#10;第二段歌词第二行&#10;&#10;[Chorus]&#10;副歌第一行&#10;副歌第二行"></textarea>
+        <div id="lyricWarnBox" style="display:none; margin-top:8px; padding:8px 12px; background:rgba(224,82,82,0.1); border:1px solid var(--red); border-radius:6px; font-size:12px; color:var(--red);">
+          ⚠ 歌词行数过多，生成的歌曲可能超过 1 分钟。建议删减到 5-6 行实际歌词。
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:4px;">
+        <div id="sunoLoading" style="display:none;"><div class="loading"><div class="spinner"></div><span style="font-size:12px;">生成中，约 60-90s...</span></div></div>
+        <button class="btn btn-primary" style="font-size:13px; padding:8px 20px;" data-mv-action="generateSunoSong" id="sunoBtn">♪ 生成歌曲</button>
+      </div>
+    </div>
+
+        <div id="sunoResult" style="display:none; margin-top:16px;">
+      <div id="sunoResultHint" style="font-size:11px; color:var(--text-muted); margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+        Suno 生成完成 · 选一个采用，采用后将用于后续所有步骤
+      </div>
+      <div id="sunoClipList" style="display:flex; flex-direction:column; gap:14px;"></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ── 韵律翻唱 面板 ── -->
+  <div id="step1PanelCover" style="display:none;">
+  <button data-mv-action="selectStep1Mode" data-mv-args='[null]' style="background:none; border:none; color:var(--text-muted); font-size:12px; cursor:pointer; padding:0; margin-bottom:16px;">← 返回选择</button>
+
+    <div class="card" style="border-color:var(--gold); background:linear-gradient(135deg, rgba(232,197,71,0.04) 0%, transparent 60%);">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <div style="font-size:20px;">↺</div>
+        <div>
+          <div style="font-size:14px; font-weight:700; color:var(--gold);">韵律翻唱</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">上传 mp3，AI 按你的内容写词，Suno 沿用旋律演唱</div>
+        </div>
+      </div>
+
+      <!-- 文件上传 -->
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">上传本地 mp3</div>
+        <div class="upload-area" id="coverUploadArea" data-mv-dragover-action="handleDragOver" data-mv-dragleave-action="handleDragLeave" data-mv-drop-action="handleCoverDrop" style="padding:18px; position:relative;">
+          <input type="file" id="coverMp3File" accept=".mp3,audio/*" style="position:absolute; inset:0; opacity:0; cursor:pointer;" data-mv-change-action="onCoverFileChange" data-mv-pass-trigger="true">
+          <div class="upload-icon" id="coverUploadIcon" style="font-size:24px; margin-bottom:4px;">♪</div>
+          <div class="upload-text" id="coverFileName" style="font-size:12px;">点击或拖拽上传 mp3</div>
+        </div>
+        <div id="coverAudioPlayer" style="display:none; margin-top:8px;">
+          <audio id="coverAudioPreview" controls style="width:100%; height:36px;"></audio>
+        </div>
+      </div>
+
+      <!-- 歌词内容 -->
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">想让歌词表达什么？（心情、场景、一句话都行）</div>
+        <textarea id="coverLyricIdea" rows="3"
+          style="width:100%; background:var(--bg3); border:1px solid var(--gold); color:var(--text); border-radius:6px; padding:8px 10px; font-size:12px; resize:vertical; box-sizing:border-box;"
+          placeholder="例：深夜加班回家路上，累但自由；或者：想对那个没说出口的人说一句谢谢"></textarea>
+        <!-- 与文生歌一致的方向 chips -->
+        <div style="margin-top:10px;">
+          <div style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">每行选一个，组合出你想要的感觉 ↓</div>
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">心情</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","孤独"]'>孤独</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","心动"]'>心动</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","愤怒"]'>愤怒</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","释然"]'>释然</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","迷茫"]'>迷茫</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","温柔"]'>温柔</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","狂喜"]'>狂喜</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","怀念"]'>怀念</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","遗憾"]'>遗憾</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","不甘"]'>不甘</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","治愈"]'>治愈</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","勇敢"]'>勇敢</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","松弛"]'>松弛</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","破碎"]'>破碎</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","暧昧"]'>暧昧</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","清醒"]'>清醒</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","反叛"]'>反叛</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","希望"]'>希望</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","释怀"]'>释怀</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","宿命感"]'>宿命感</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","热血"]'>热血</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","明朗"]'>明朗</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","自信"]'>自信</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","闪耀"]'>闪耀</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","自由"]'>自由</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","奔赴"]'>奔赴</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","成长"]'>成长</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","逆袭"]'>逆袭</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","坚定"]'>坚定</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","灿烂"]'>灿烂</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","元气"]'>元气</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","胜利感"]'>胜利感</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","新生"]'>新生</button>
+            <button class="btn btn-ghost cover-chip-mood" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["mood","无畏"]'>无畏</button>
+          </div>
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">场景</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","城市夜晚"]'>城市夜晚</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","海边"]'>海边</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","教室"]'>教室</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","公路"]'>公路</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","雨天"]'>雨天</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","屋顶"]'>屋顶</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","森林"]'>森林</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","地铁"]'>地铁</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","天桥"]'>天桥</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","便利店"]'>便利店</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","车站"]'>车站</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","机场"]'>机场</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","旧公寓"]'>旧公寓</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","舞台后台"]'>舞台后台</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","霓虹街巷"]'>霓虹街巷</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","废弃工厂"]'>废弃工厂</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","雪地"]'>雪地</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","花店"]'>花店</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","医院走廊"]'>医院走廊</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","日落操场"]'>日落操场</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","出租车后座"]'>出租车后座</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","梦境空间"]'>梦境空间</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","晨光操场"]'>晨光操场</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","毕业礼堂"]'>毕业礼堂</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","图书馆"]'>图书馆</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","篮球场"]'>篮球场</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","音乐节现场"]'>音乐节现场</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","录音棚"]'>录音棚</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","排练室"]'>排练室</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","天台日出"]'>天台日出</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","山顶"]'>山顶</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","草原"]'>草原</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","湖边"]'>湖边</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","樱花街道"]'>樱花街道</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","游乐园"]'>游乐园</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","美术馆"]'>美术馆</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","玻璃温室"]'>玻璃温室</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","城市天际线"]'>城市天际线</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","跨海大桥"]'>跨海大桥</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","清晨市场"]'>清晨市场</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","星空露台"]'>星空露台</button>
+            <button class="btn btn-ghost cover-chip-scene" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["scene","未来城市"]'>未来城市</button>
+          </div>
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">节奏</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","慢热渐强"]'>慢热渐强</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","突然爆发"]'>突然爆发</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","循环反复"]'>循环反复</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","安静收尾"]'>安静收尾</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","一路高能"]'>一路高能</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","低语开场"]'>低语开场</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","副歌炸裂"]'>副歌炸裂</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","层层推进"]'>层层推进</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","忽近忽远"]'>忽近忽远</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","断裂重组"]'>断裂重组</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","半拍摇晃"]'>半拍摇晃</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","空拍留白"]'>空拍留白</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","尾奏回响"]'>尾奏回响</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","开场即燃"]'>开场即燃</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","稳步上扬"]'>稳步上扬</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","逐段升温"]'>逐段升温</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","冲刺爆发"]'>冲刺爆发</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","热烈合唱"]'>热烈合唱</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","鼓点推进"]'>鼓点推进</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","跳跃律动"]'>跳跃律动</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","轻快奔跑"]'>轻快奔跑</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","闪回穿插"]'>闪回穿插</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","快慢交替"]'>快慢交替</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","情绪拉满"]'>情绪拉满</button>
+            <button class="btn btn-ghost cover-chip-rhythm" style="padding:4px 10px; font-size:12px;" data-mv-action="toggleCoverIdeaChip" data-mv-args='["rhythm","终章高光"]'>终章高光</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 可选风格 -->
+      <details style="margin-bottom:14px;">
+        <summary style="font-size:11px; color:var(--text-dim); cursor:pointer;">可选：补充演唱风格（与文生歌使用同一套 Suno 标签）</summary>
+        <div style="margin:8px 0;">
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">曲风</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Indie Pop"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Indie Pop</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Bedroom Pop"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Bedroom Pop</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Folk"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Folk 民谣</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Chinese Traditional"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">古风</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Jazz, Laid-back"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Jazz</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["R&amp;B, Sensual"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">R&B</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Hip Hop, Rap"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">说唱</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["EDM, Energetic, Drop"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">EDM</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Lo-fi, Chill"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Lo-fi</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Dark Rock"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Dark Rock</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Pop Punk, Contrast"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Pop Punk</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Dream Pop, Ethereal"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Dream Pop</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Cyberpunk, Synth"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Synth</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Ballad"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Ballad</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Acoustic"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Acoustic</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Soul"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Soul</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Bossa Nova"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Bossa Nova</span>
+          </div>
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">情绪 / 人声 / 乐器</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Melancholic"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">伤感</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Healing, Soft, Gentle"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Healing</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Energetic"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Energetic</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Nostalgic"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Nostalgic</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Dreamy"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Dreamy</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Uplifting"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Uplifting</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Dark"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Dark</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Slow Burn"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Slow Burn</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Chinese Female Vocal"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">中文女声</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Chinese Male Vocal"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">中文男声</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Sweet, Cute, Female"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">甜美少女</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Powerful, Female, Bold"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">御姐气场</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Piano"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Piano</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Guitar"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Guitar</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Strings"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Strings</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["808 Bass"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">808 Bass</span>
+            <span class="style-chip" data-mv-action="toggleCoverChip" data-mv-args='["Ambient"]' data-mv-trigger-arg-index="0" style="padding:4px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:1px solid var(--border); color:var(--text-dim); background:var(--bg3); transition:all 0.15s; user-select:none;">Ambient</span>
+          </div>
+        </div>
+        <input id="coverStyleInput" type="text"
+          style="width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:7px 10px; font-size:12px; box-sizing:border-box; margin-top:8px;"
+          placeholder="例：Indie Pop, Bedroom Pop, Chinese Female Vocal, Melancholic" />
+      </details>
+
+      <!-- 生成歌词 -->
+      <div style="margin-bottom:12px; display:flex; gap:10px; align-items:center;">
+        <button class="btn btn-ghost" style="font-size:12px; padding:7px 16px;" data-mv-action="generateCoverLyrics" id="coverLyricsBtn">✦ 生成歌词</button>
+        <span style="font-size:11px; color:var(--text-muted);">AI 生成 4-5 行短歌词，V4.5 All 翻唱优先 60 秒左右</span>
+        <div id="coverLyricsLoading" style="display:none;"><div class="loading"><div class="spinner"></div><span style="font-size:12px;">生成中...</span></div></div>
+      </div>
+      <div id="coverLyricsPreview" style="display:none; margin-bottom:14px;">
+        <div style="font-size:11px; color:var(--text-dim); margin-bottom:5px;">
+          歌词预览（可编辑）
+          <span id="coverLyricLineCount" style="float:right; font-weight:600;">0 行 ≈ 0s</span>
+        </div>
+        <textarea id="coverLyricsEdit" rows="10" data-mv-input-action="updateCoverLyricCount"
+          style="width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:8px; font-size:12px; resize:vertical; box-sizing:border-box;"></textarea>
+      </div>
+
+      <!-- 标题 + 模型 -->
+      <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:140px;">
+          <div style="font-size:11px; color:var(--text-dim); margin-bottom:5px;">歌曲标题</div>
+          <input id="coverTitle" type="text" style="width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:7px 10px; font-size:12px; box-sizing:border-box;" placeholder="生成歌词后自动填充" />
+          <div id="coverTitleOptions" style="display:none; flex-wrap:wrap; gap:6px; margin-top:7px;"></div>
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--text-dim); margin-bottom:5px;">模型</div>
+          <select id="coverModel" style="background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:6px 8px; font-size:12px;">
+            <option value="V4_5ALL">V4.5 All（60秒优先）</option>
+            <option value="V4_5">V4.5</option>
+            <option value="V5">V5</option>
+            <option value="V5_5">V5.5</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end; padding-bottom:2px;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-dim); cursor:pointer;">
+            <input type="checkbox" id="coverInstrumental" style="accent-color:var(--gold);" />
+            纯音乐（无人声）
+          </label>
+        </div>
+      </div>
+
+      <!-- 提交 -->
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn btn-primary" style="font-size:13px; padding:8px 20px;" data-mv-action="submitCoverSong" id="coverBtn">↺ 开始翻唱</button>
+        <div id="coverLoading" style="display:none; flex:1;">
+          <div class="vid-progress-meta">
+            <span id="coverProgressLabel">提交中...</span>
+            <span class="vid-progress-pct" id="coverProgressPct">0%</span>
+          </div>
+          <div class="vid-progress-track">
+            <div class="vid-progress-bar" id="coverProgressBar" style="width:0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 翻唱结果 -->
+      <div id="coverSunoResult" style="display:none; margin-top:16px;">
+        <div id="coverSunoResultHint" style="font-size:11px; color:var(--text-muted); margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+          翻唱生成完成 · 选一个采用，采用后将用于后续所有步骤
+        </div>
+        <div id="coverSunoClipList" style="display:flex; flex-direction:column; gap:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-nav">
+    <div></div>
+  <button class="btn btn-primary" data-mv-action="goToStep" data-mv-args='[2]' id="step1NextBtn" disabled>下一步 →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     STEP 3: 角色设定
+═══════════════════════════════════════════ -->
+<div class="step-panel" id="step-3">
+  <div class="step-header">
+    <h2>角色设定</h2>
+    <p>支持多角色——点击卡片编辑，点击 ＋ 添加新角色</p>
+  </div>
+
+  <div id="charStorySceneHint" class="card" style="display:none; border-color:rgba(232,197,71,0.45); background:rgba(232,197,71,0.04);">
+    <div class="card-title">建议先完成故事与场景</div>
+    <div style="font-size:12px; color:var(--text-dim); line-height:1.7;">
+      角色设定会读取第2步的故事主线、场景包和剧情角色定位。还没有生成时也可以手动编辑角色，但服装、气质和道具会少一层剧情约束。
+    </div>
+  </div>
+
+  <!-- Character grid -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div class="card-title" style="margin-bottom:0;">角色列表</div>
+      <div style="font-size:11px; color:var(--text-muted); display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+        <span id="charExpectedCount">故事需要 1 位角色，当前 1 位</span>
+        <span>基于：<span id="charPlanInfo" style="color:var(--text-dim);">—</span></span>
+      </div>
+    </div>
+    <div class="char-grid" id="charGrid"></div>
+  </div>
+
+  <!-- Active character editor -->
+  <div id="charEditor" style="display:none;">
+    <div class="card" style="border-color:var(--gold); background:rgba(232,197,71,0.03);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:600; color:var(--gold);" id="charEditorTitle">编辑角色</div>
+        <button class="btn btn-ghost" style="font-size:11px; padding:4px 10px; color:var(--red); border-color:var(--red);" data-mv-action="deleteCharacter" data-mv-state-args='["activeCharId"]'>删除角色</button>
+      </div>
+
+      <!-- Name + desc row -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+        <div>
+          <div style="font-size:12px; color:var(--text-dim); margin-bottom:6px;">角色名称</div>
+          <input type="text" id="charNameInput" placeholder="输入角色名..." style="font-size:13px;" data-mv-input-action="updateActiveCharName" />
+          <div style="display:flex; gap:5px; margin-top:6px; flex-wrap:wrap;" id="roleChips">
+            <span class="role-chip" data-mv-action="setCharRole" data-mv-args='["主角"]'>主角</span>
+            <span class="role-chip" data-mv-action="setCharRole" data-mv-args='["女主"]'>女主</span>
+            <span class="role-chip" data-mv-action="setCharRole" data-mv-args='["男主"]'>男主</span>
+            <span class="role-chip" data-mv-action="setCharRole" data-mv-args='["配角"]'>配角</span>
+            <span class="role-chip" data-mv-action="setCharRole" data-mv-args='["反派"]'>反派</span>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="font-size:12px; color:var(--text-dim);">角色形象描述</div>
+            <button class="btn btn-ghost" style="font-size:10px; padding:3px 8px;" data-mv-action="regenCharDesc">AI 重新推导</button>
+          </div>
+          <textarea id="charAutoDesc" rows="4"
+            style="font-size:12px; color:var(--text-dim); line-height:1.7; width:100%; padding:8px 10px; background:var(--bg3); border:1px solid var(--border); border-radius:6px; resize:vertical; font-family:inherit;"
+            placeholder="AI 推导后可手动修改..."
+            data-mv-input-action="updateActiveCharDesc">等待进入此步骤...</textarea>
+        </div>
+      </div>
+
+      <!-- Upload reference -->
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px; color:var(--text-dim); margin-bottom:6px;">上传参考图（最多 4 张）— AI 会综合多张图的面部特征和风格</div>
+        <div class="upload-area" id="charUploadArea" data-mv-dragover-action="handleDragOver" data-mv-dragleave-action="handleDragLeave" data-mv-drop-action="handleDrop" data-mv-args='["char"]' style="padding:20px; position:relative;">
+          <input type="file" id="charFileInput" accept="image/*" multiple data-mv-change-action="handleFileSelect" data-mv-args='["char"]' data-mv-pass-event="true" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+          <div class="upload-icon" id="charUploadIcon" style="font-size:24px; margin-bottom:4px;">＋</div>
+          <div class="upload-text" id="charUploadText" style="font-size:12px;">点击或拖拽上传参考图<br><span style="font-size:11px; color:var(--text-muted)">JPG / PNG / WEBP · 最多 4 张</span></div>
+          <div class="upload-preview" id="charPreview"></div>
+        </div>
+      </div>
+
+      <!-- Generate buttons -->
+      <div style="margin-bottom:12px;">
+        <div id="charGenArea">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button class="btn btn-primary" data-mv-action="generateCharImage" data-mv-state-args='["activeCharId"]' id="charGenBtn">✦ 纯文字生成</button>
+            <button class="btn btn-primary" data-mv-action="runSmokeTest" data-mv-state-args='["activeCharId"]' id="charSmokeBtn">⚡ 对比生成（参考图）</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">纯文字生成：仅用角色描述生图 &nbsp;|&nbsp; 对比生成：A保守多视图，B直接传图，C艺术身份板</div>
+        </div>
+        <div id="charLoading" style="display:none; margin-top:8px;">
+          <div class="vid-progress-meta">
+            <span id="charProgressLabel">准备中...</span>
+            <span class="vid-progress-pct" id="charProgressPct">0%</span>
+          </div>
+          <div class="vid-progress-track">
+            <div class="vid-progress-bar" id="charProgressBar" style="width:0%;"></div>
+          </div>
+        </div>
+        <div id="charSmokeLoading" style="display:none;margin-top:8px;">
+          <div class="loading"><div class="spinner"></div>正在并行生成方案A + 方案B + 方案C，约需 60-120 秒...</div>
+        </div>
+      </div>
+
+      <!-- Smoke test comparison result -->
+      <div id="charSmokeResult" style="display:none;margin-bottom:12px;"></div>
+
+      <!-- Single result -->
+      <div id="charImageResult" style="display:none;">
+        <div class="result-header">
+          <div class="result-label">角色多视图</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-copy" data-mv-action="toggleCharRevisionPanel">修改</button>
+            <button class="btn btn-copy" data-mv-action="downloadCharImage" data-mv-state-args='["activeCharId"]'>下载图片</button>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top:8px;">
+          <img data-zoomable id="charGeneratedImg" src="" alt="角色多视图" style="max-width:100%; border-radius:8px; border:1px solid var(--border); cursor:zoom-in;" />
+        </div>
+        <div id="charRevisionPanel" style="display:none; margin-top:12px; padding:12px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+          <div style="font-size:12px; color:var(--gold); font-weight:600; margin-bottom:6px;">修改角色图</div>
+          <textarea id="charRevisionNote" rows="3" style="min-height:70px;" placeholder="用大白话说哪里不满意：比如脸不像真人、衣服太复杂、姿势太乱、气质不够冷酷..."></textarea>
+          <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+            <button class="btn btn-primary" style="font-size:12px; padding:7px 14px;" data-mv-action="generateCharRevision" data-mv-state-args='["activeCharId"]'>生成修改版</button>
+            <div id="charRevisionLoading" style="display:none;"><div class="loading"><div class="spinner"></div>修改中...</div></div>
+          </div>
+          <div id="charRevisionList" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-nav">
+    <button class="btn btn-ghost" data-mv-action="goToStep" data-mv-args='[2]'>← 上一步</button>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+        <button class="btn btn-copy" data-mv-action="confirmCharacterSetup" id="charConfirmBtn" disabled>确认角色设定</button>
+        <button class="btn btn-primary" data-mv-action="goToStep" data-mv-args='[4]' id="charNextBtn" disabled>下一步 →</button>
+      </div>
+      <div id="charGateHint" style="font-size:11px;color:var(--text-muted);text-align:right;">请完成并确认角色设定</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     STEP 2: 故事与场景
+═══════════════════════════════════════════ -->
+<div class="step-panel" id="step-2">
+  <div class="step-header">
+    <h2>故事与场景</h2>
+    <p>先确定全片故事、核心场景和情绪走向，再进入角色设定</p>
+  </div>
+
+  <details class="card" id="step3LyricsRef" style="display:none; padding:0; overflow:hidden;">
+    <summary style="list-style:none; cursor:pointer; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <span class="card-title" style="margin-bottom:0;">歌词分析参考</span>
+      <span style="font-size:12px; color:var(--text-muted);">点击展开</span>
+    </summary>
+    <div style="padding:0 20px 20px;">
+      <div id="step3AnalysisMini" class="analysis-grid"></div>
+    </div>
+  </details>
+
+  <details class="card" id="songDurationCard" style="padding:0; overflow:hidden;">
+    <summary style="list-style:none; cursor:pointer; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <span class="card-title" style="margin-bottom:0;">歌曲时长</span>
+      <span style="font-size:12px; color:var(--text-muted);">点击展开</span>
+    </summary>
+    <div style="padding:0 20px 20px;">
+      <div id="step3LyricsStatus" style="font-size:12px; margin-bottom:10px; padding:8px 10px; background:var(--bg); border-radius:6px; border:1px solid var(--border);"></div>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="number" id="songDurationInput" min="20" max="300" value="60"
+            style="width:80px; text-align:center; font-size:15px; padding:8px 10px;"
+            data-mv-input-action="onSongDurationChange" />
+          <span style="color:var(--text-dim); font-size:13px;">秒</span>
+        </div>
+        <div id="segmentCountHint" style="font-size:12px; color:var(--text-muted);"></div>
+        <div id="durationSourceHint" style="font-size:11px; color:var(--text-dim);"></div>
+        <button id="estimateDurBtn" class="btn btn-ghost" style="font-size:12px; padding:6px 12px; display:none;" data-mv-action="estimateDurationFromLyrics">从歌词行数估算（备用）</button>
+      </div>
+      <div id="storyboardGridHint" style="margin-top:8px; font-size:11px; color:var(--text-muted);">每 15 秒一个故事板段落，歌词按时间窗口分配</div>
+    </div>
+  </details>
+
+  <div class="card">
+    <div class="card-title">故事板规格 / 视频链路</div>
+    <div class="style-options" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));">
+      <div class="style-card selected" id="gridCard12" data-mv-action="selectStoryboardGrid" data-mv-args='[12]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">12</div>
+        <div class="style-card-title">12 宫格 · 百炼视频</div>
+        <div class="style-card-desc">每 15 秒一个段落，故事板更细，继续走当前百炼视频链路</div>
+      </div>
+      <div class="style-card" id="gridCard9" data-mv-action="selectStoryboardGrid" data-mv-args='[12,"kie-seedance2"]' data-mv-trigger-arg-index="2">
+        <div class="style-card-label">12</div>
+        <div class="style-card-title">12 宫格 · KIE SeedDance 2 Fast</div>
+        <div class="style-card-desc">每 15 秒一个段落，默认 720p，走 SeedDance 2 Fast 视频链路</div>
+      </div>
+      <div class="style-card" id="gridCard12Volc" data-mv-action="selectStoryboardGrid" data-mv-args='[12,"volcengine-seedance2"]' data-mv-trigger-arg-index="2">
+        <div class="style-card-label">12</div>
+        <div class="style-card-title">12 宫格 · 火山 Seedance 2.0</div>
+        <div class="style-card-desc">每 15 秒一个段落，默认 720p，走火山方舟官网 API</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">全局画风风格 <span style="font-size:11px; color:var(--text-muted); font-weight:400;">— 影响环境图、角色图、故事板和视频提示词</span></div>
+    <div class="style-options" id="globalArtStyleOptions" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));">
+      <div class="style-card selected" data-mv-action="selectGlobalArtStyle" data-mv-args='["anime"]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">A</div>
+        <div class="style-card-title">写实动漫</div>
+        <div class="style-card-desc">精致五官、细腻光影、日系动画美学</div>
+      </div>
+      <div class="style-card" data-mv-action="selectGlobalArtStyle" data-mv-args='["cyberpunk"]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">B</div>
+        <div class="style-card-title">赛博朋克</div>
+        <div class="style-card-desc">霓虹光效、未来都市、强烈明暗对比</div>
+      </div>
+      <div class="style-card" data-mv-action="selectGlobalArtStyle" data-mv-args='["watercolor"]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">C</div>
+        <div class="style-card-title">水彩插画</div>
+        <div class="style-card-desc">柔和晕染、透明感、清新文艺</div>
+      </div>
+      <div class="style-card" data-mv-action="selectGlobalArtStyle" data-mv-args='["inkwash"]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">D</div>
+        <div class="style-card-title">国风水墨</div>
+        <div class="style-card-desc">水墨晕染、东方意境、留白构图</div>
+      </div>
+      <div class="style-card" data-mv-action="selectGlobalArtStyle" data-mv-args='["comic"]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">E</div>
+        <div class="style-card-title">欧美漫画</div>
+        <div class="style-card-desc">粗线条轮廓、强烈明暗、英雄感构图</div>
+      </div>
+      <div class="style-card" data-mv-action="selectGlobalArtStyle" data-mv-args='["3d"]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">F</div>
+        <div class="style-card-title">3D 渲染</div>
+        <div class="style-card-desc">立体材质、电影级体积光、真实空间感</div>
+      </div>
+      <div class="style-card" data-mv-action="selectGlobalArtStyle" data-mv-args='["pixar"]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">G</div>
+        <div class="style-card-title">皮克斯动画</div>
+        <div class="style-card-desc">温暖明亮、电影级 3D 动画、表情生动</div>
+      </div>
+      <div class="style-card" data-mv-action="selectGlobalArtStyle" data-mv-args='["realistic"]' data-mv-trigger-arg-index="1">
+        <div class="style-card-label">H</div>
+        <div class="style-card-title">真人写实</div>
+        <div class="style-card-desc">电影摄影质感、真实皮肤纹理、高清细节</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">MV 概念方向</div>
+    <div class="style-options">
+      <div class="style-card selected" data-mv-action="selectStyle" data-mv-args='["mv","A"]' data-mv-trigger-arg-index="2">
+        <div class="style-card-label">A</div>
+        <div class="style-card-title">剧情叙事 MV</div>
+        <div class="style-card-desc">有完整故事线，角色经历具体事件，情感通过叙事推进</div>
+      </div>
+      <div class="style-card" data-mv-action="selectStyle" data-mv-args='["mv","B"]' data-mv-trigger-arg-index="2">
+        <div class="style-card-label">B</div>
+        <div class="style-card-title">情绪意象 MV</div>
+        <div class="style-card-desc">以意象和情绪为主，用视觉符号和空间变化表达内心</div>
+      </div>
+      <div class="style-card" data-mv-action="selectStyle" data-mv-args='["mv","C"]' data-mv-trigger-arg-index="2">
+        <div class="style-card-label">C</div>
+        <div class="style-card-title">表演 / 舞台 MV</div>
+        <div class="style-card-desc">以表演、舞蹈、演唱为核心，强调肢体语言和舞台能量</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第一步：选故事方向 -->
+  <div class="card" id="storyStepDirection">
+    <div class="card-title">第一步：选择故事方向</div>
+    <div style="font-size:12px; color:var(--text-dim); margin-bottom:10px;">AI 会根据歌词生成 3 个不同方向，你选一个喜欢的。也可以跳过，直接在下面手写主线。</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" style="font-size:12px;padding:7px 14px;" data-mv-action="generateStorySpineOptions" id="storySpineBtn">生成 3 个故事方向</button>
+      <button class="btn btn-ghost" style="font-size:12px;padding:7px 14px;" data-mv-action="skipStorySpineToGenerate">跳过，直接生成故事</button>
+      <div id="storySpineLoading" style="display:none;"><div class="loading"><div class="spinner"></div>生成方向中...</div></div>
+    </div>
+    <div id="storySpineOptions" class="style-options" style="display:none;margin-bottom:10px;"></div>
+    <div id="storySpineSelected" style="display:none;margin-bottom:10px;">
+      <div style="font-size:12px; color:var(--text-dim); margin-bottom:6px;">已选方向（可在下方微调）：</div>
+      <textarea id="storyThemeInput" rows="2"
+        style="width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:8px; font-size:13px; resize:vertical; box-sizing:border-box;"
+        placeholder="选一个故事方向后会自动填入，也可自己写"
+        data-mv-input-action="updateStoryThemeInput"></textarea>
+    </div>
+    <div id="storyGenerateArea" style="display:none; margin-top:10px;">
+      <button class="btn btn-primary" data-mv-action="generateStory" id="storyBtn">
+        ✦ 生成故事与场景
+      </button>
+      <div id="storyLoading" style="display:none; margin-top:8px;">
+        <div class="loading"><div class="spinner"></div><span id="storyLoadingText">生成完整故事中...</span></div>
+        <div class="vid-progress-wrap active" id="storyProgressWrap" style="display:block;margin-top:8px;margin-bottom:0;">
+          <div class="vid-progress-meta">
+            <span id="storyProgressLabel">准备中...</span>
+            <span class="vid-progress-pct" id="storyProgressPct">0%</span>
+          </div>
+          <div class="vid-progress-track">
+            <div class="vid-progress-bar" id="storyProgressBar" style="width:0%;"></div>
+          </div>
+        </div>
+        <div style="display:grid;gap:4px;margin-top:8px;font-size:11px;color:var(--text-dim);line-height:1.5;">
+          <div id="storyPhaseOutline">① 故事骨架：等待开始</div>
+          <div id="storyPhaseSections">② 分段剧情：等待故事骨架完成</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="scenePackSummary" style="display:none;"></div>
+
+  <div id="segmentsList"></div>
+
+  <div class="step-nav">
+    <button class="btn btn-ghost" data-mv-action="goToStep" data-mv-args='[1]'>← 上一步</button>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+      <button class="btn btn-primary" data-mv-action="goToStep" data-mv-args='[3]' id="storyNextBtn" disabled>下一步 →</button>
+      <div id="storyGateHint" style="font-size:11px;color:var(--text-muted);text-align:right;">请先生成完整故事</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     STEP 4: 故事板提示词
+═══════════════════════════════════════════ -->
+<div class="step-panel" id="step-4">
+  <div class="step-header">
+    <h2>故事板</h2>
+    <p>为已定型的故事段落生成独立故事板图，可选择对应角色和镜头表现风格</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">全局导演设定</div>
+    <div style="font-size:13px; color:var(--text-dim); line-height:1.8;">
+      故事板跟随第2步的 MV 概念方向、全局画风和场景环境参考图。镜头语言不再在此重复选择，避免和故事场景产生冲突。
+    </div>
+  </div>
+
+  <div style="display:flex; gap:12px; align-items:center; margin-bottom:16px;">
+    <button class="btn btn-primary" data-mv-action="generateAllStoryboardsParallel" id="sbGenAllBtn">⚡ 一键生成所有故事板</button>
+    <div id="sbGenAllLoading" style="display:none;"><div class="loading"><div class="spinner"></div>生成中...</div></div>
+  </div>
+
+  <div id="sbSegmentsList"></div>
+
+  <div class="step-nav">
+    <button class="btn btn-ghost" data-mv-action="goToStep" data-mv-args='[3]'>← 上一步</button>
+    <button class="btn btn-primary" data-mv-action="goToStep" data-mv-args='[5]'>下一步 →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     STEP 5: 视频生成
+═══════════════════════════════════════════ -->
+<div class="step-panel" id="step-5">
+  <div class="step-header">
+    <h2>视频生成</h2>
+    <p>每个段落独立生成视频，使用对应角色图 + 故事板图</p>
+  </div>
+
+  <!-- Suno 音频参考（如果已生成） -->
+  <div id="step5AudioRef" style="display:none; margin-bottom:16px;">
+    <div class="card" style="padding:12px 16px;">
+      <div style="font-size:11px; color:var(--gold); font-weight:600; margin-bottom:8px;">♪ 参考音频（Suno 生成）</div>
+      <audio id="step5Audio" controls style="width:100%;"></audio>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; align-items:center; margin:12px 0;">
+    <button class="btn btn-primary" id="vidGenAllBtn" data-mv-action="submitAllVideoTasks" style="font-size:13px; padding:8px 20px;">▶ 提交全部任务</button>
+    <button class="btn btn-ghost" id="vidPollAllBtn" data-mv-action="pollAllVideoTasks" style="font-size:13px; padding:8px 20px;">⟳ 轮询全部任务</button>
+    <span id="vidGenAllLoading" style="display:none; font-size:12px; color:var(--text-dim);">正在提交任务...</span>
+    <span id="vidPollAllLoading" style="display:none; font-size:12px; color:var(--text-dim);">正在启动轮询...</span>
+  </div>
+
+  <div id="vidSegmentsList"></div>
+
+  <div class="step-nav">
+    <button class="btn btn-ghost" data-mv-action="goToStep" data-mv-args='[4]'>← 上一步</button>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+      <span id="exportProjectHint" style="font-size:12px;color:var(--text-dim);">全部视频完成后可导出全套</span>
+      <button class="btn btn-ghost" id="exportProjectBtn" data-mv-action="exportProject" style="display:none; border-color:var(--gold); color:var(--gold);">⬇ 导出全套</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<!-- Notification -->
+<div class="notif" id="notif"></div>
+
+<!-- Hidden Prompt Vault -->
+<aside class="prompt-vault" id="promptVault" aria-hidden="true">
+  <div class="prompt-vault-head">
+    <div>
+      <div class="prompt-vault-title">Prompt 库</div>
+      <div class="prompt-vault-subtitle">内部调试区：集中保存角色、故事板、视频提示词</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-copy" data-mv-action="setPromptVaultDetails" data-mv-args='[true]'>全部展开</button>
+      <button class="btn btn-copy" data-mv-action="setPromptVaultDetails" data-mv-args='[false]'>全部折叠</button>
+      <button class="btn btn-copy" data-mv-action="togglePromptVault" data-mv-args='[false]'>关闭</button>
+    </div>
+  </div>
+  <div class="prompt-vault-body" id="promptVaultBody"></div>
+</aside>
+
+<script src="static/js/api-client.js"></script>
+<script src="static/js/state-core.js"></script>
+<script src="static/js/project-ui.js"></script>
+<script src="static/js/project-lifecycle.js"></script>
+<script src="static/js/event-delegation.js"></script>
+<script src="static/js/core-ui-api.js"></script>
+<script src="static/js/mv-style-maps.js"></script>
+<script src="static/js/image-generation-client.js"></script>
+<script src="static/js/generation-progress.js"></script>
+<script src="static/js/step1-song-plans.js"></script>
+<script src="static/js/step1-suno-generate.js"></script>
+<script src="static/js/step1-song-timing.js"></script>
+<script src="static/js/step1-song.js"></script>
+<script src="static/js/step1-cover.js"></script>
+<script src="static/js/step1-suno-clips.js"></script>
+<script src="static/js/step2-character-editor.js"></script>
+<script src="static/js/step2-character-prompts.js"></script>
+<script src="static/js/step2-characters.js"></script>
+<script src="static/js/step2-character-revisions.js"></script>
+<script src="static/js/step2-character-export.js"></script>
+<script src="static/js/step3-story-generate.js"></script>
+<script src="static/js/step3-segment-list.js"></script>
+<script src="static/js/step3-segment-beats.js"></script>
+<script src="static/js/step3-environment.js"></script>
+<script src="static/js/prompt-vault.js"></script>
+<script src="static/js/step4-storyboard-list.js"></script>
+<script src="static/js/step4-storyboard-revisions.js"></script>
+<script src="static/js/step4-storyboard-generate.js"></script>
+<script src="static/js/step5-video-render.js"></script>
+<script src="static/js/step5-video-prompt.js"></script>
+<script src="static/js/step5-video-tasks.js"></script>
+<script src="static/js/step5-video-revisions.js"></script>
+<script src="static/js/ui-devlog.js"></script>
+<script src="static/js/mvstudio-namespace.js"></script>
+
+<!-- Dev Log Panel -->
+<div id="devLog">
+  <div id="devLogBar" data-mv-action="toggleLog">
+    <div id="devLogDot"></div>
+    <div id="devLogTitle">开发日志 · 点击展开</div>
+    <button id="devLogClear" data-mv-action="clearLog" data-mv-stop="true">清空</button>
+  </div>
+  <div id="devLogBody"></div>
+</div>
+
+<!-- Image Lightbox -->
+<div id="imgLightbox" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.88); backdrop-filter:blur(4px); cursor:zoom-out; align-items:center; justify-content:center;">
+  <img id="imgLightboxImg" style="max-width:92vw; max-height:90vh; border-radius:8px; box-shadow:0 8px 40px rgba(0,0,0,0.6); object-fit:contain;" />
+  <div id="imgLightboxClose" style="position:absolute; top:16px; right:20px; color:#fff; font-size:28px; cursor:pointer; opacity:0.7; line-height:1;">✕</div>
+</div>
+<script>
+function openLightbox(src) {
+  const lb = document.getElementById('imgLightbox');
+  document.getElementById('imgLightboxImg').src = src;
+  lb.style.display = 'flex';
+}
+function closeLightbox() {
+  const lb = document.getElementById('imgLightbox');
+  lb.style.display = 'none';
+  document.getElementById('imgLightboxImg').src = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+document.addEventListener('click', e => {
+  if (e.target.id === 'imgLightbox' || e.target.id === 'imgLightboxClose') {
+    closeLightbox();
+    return;
+  }
+  if (e.target.id === 'imgLightboxImg') {
+    e.stopPropagation();
+    return;
+  }
+  const img = e.target.closest('img[data-zoomable]');
+  if (!img) return;
+  e.stopPropagation();
+  openLightbox(img.src);
+});
+</script>
+
+<script>
+// 深浅主题切换(暖金 editorial),持久化到 localStorage
+(function () {
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    var btn = document.getElementById('mvThemeToggle');
+    if (btn) btn.textContent = t === 'dark' ? '☀' : '☾';
+    try { localStorage.setItem('mv-theme', t); } catch (e) {}
+  }
+  var saved = 'light';
+  try { saved = localStorage.getItem('mv-theme') || 'light'; } catch (e) {}
+  applyTheme(saved);
+  var btn = document.getElementById('mvThemeToggle');
+  if (btn) btn.addEventListener('click', function () {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+/*
+ * BigApple Workbench · 暖金 editorial 共享主题
+ * 对齐 signal-duel 官网 (src/index.css) 的设计 token。
+ * 两个工作台 (real-person / mv) 复用同一份 token 定义,保持视觉系统一致。
+ * 颜色用 HSL 通道,深/浅双主题通过 :root[data-theme=...] 切换。
+ */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --body-grad:
+    radial-gradient(circle at 12% -10%, hsl(43 55% 58% / 0.12), transparent 38%),
+    radial-gradient(circle at 88% 0%, hsl(157 40% 42% / 0.06), transparent 32%),
+    linear-gradient(180deg, hsl(40 46% 98.5%) 0%, hsl(38 40% 95%) 48%, hsl(36 36% 91%) 100%);
+
+  --background: 40 42% 95%;
+  --foreground: 28 22% 10%;
+
+  --card: 40 48% 99%;
+  --card-foreground: 28 22% 10%;
+
+  --popover: 40 48% 99%;
+  --popover-foreground: 28 22% 10%;
+
+  --primary: 38 72% 34%;
+  --primary-foreground: 40 50% 98%;
+  --primary-soft: 38 72% 34% / 0.1;
+
+  --secondary: 38 30% 91%;
+  --secondary-foreground: 28 18% 18%;
+
+  --muted: 38 26% 93%;
+  --muted-foreground: 28 14% 38%;
+
+  --accent: 38 72% 34%;
+  --accent-foreground: 40 50% 98%;
+
+  --destructive: 11 58% 42%;
+  --destructive-foreground: 40 50% 98%;
+
+  --border: 32 20% 84%;
+  --input: 32 20% 84%;
+  --ring: 38 72% 34%;
+
+  --surface: 40 38% 93%;
+  --surface-raised: 40 48% 99%;
+  --highlight: 38 72% 34%;
+  --highlight-soft: 40 42% 92%;
+
+  --text-primary: 28 22% 10%;
+  --text-secondary: 28 14% 38%;
+  --text-tertiary: 28 12% 50%;
+
+  --success: 152 42% 34%;
+  --success-foreground: 40 43% 97%;
+  --warning: 42 88% 48%;
+  --warning-foreground: 24 28% 14%;
+  --info: 199 55% 38%;
+  --info-foreground: 40 43% 97%;
+
+  --radius: 0.625rem;
+  --shadow-card: 0 6px 20px hsl(28 24% 14% / 0.06);
+  --shadow-elevated: 0 16px 40px hsl(28 24% 14% / 0.1);
+
+  --noise-opacity: 0.025;
+  --noise-blend: overlay;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --body-grad:
+    radial-gradient(ellipse 70% 50% at -5% 30%, hsl(43 55% 55% / 0.06), transparent),
+    radial-gradient(ellipse 55% 60% at 110% 70%, hsl(11 50% 48% / 0.05), transparent),
+    radial-gradient(ellipse 40% 30% at 50% -5%, hsl(199 55% 58% / 0.04), transparent);
+
+  --background: 220 35% 4%;
+  --foreground: 222 33% 91%;
+
+  --card: 220 29% 9%;
+  --card-foreground: 222 33% 91%;
+
+  --popover: 220 29% 9%;
+  --popover-foreground: 222 33% 91%;
+
+  --primary: 43 58% 58%;
+  --primary-foreground: 220 35% 8%;
+  --primary-soft: 43 58% 58% / 0.12;
+
+  --secondary: 222 27% 14%;
+  --secondary-foreground: 222 28% 88%;
+
+  --muted: 222 27% 14%;
+  --muted-foreground: 218 18% 58%;
+
+  --accent: 43 58% 58%;
+  --accent-foreground: 220 35% 8%;
+
+  --destructive: 11 58% 48%;
+  --destructive-foreground: 222 33% 96%;
+
+  --border: 220 12% 18%;
+  --input: 220 12% 18%;
+  --ring: 43 58% 58%;
+
+  --surface: 220 32% 5%;
+  --surface-raised: 220 29% 9%;
+  --highlight: 43 58% 58%;
+  --highlight-soft: 43 32% 14%;
+
+  --text-primary: 222 33% 91%;
+  --text-secondary: 218 18% 58%;
+  --text-tertiary: 218 19% 42%;
+
+  --success: 152 42% 46%;
+  --success-foreground: 220 35% 8%;
+  --warning: 42 88% 58%;
+  --warning-foreground: 24 28% 14%;
+  --info: 199 58% 58%;
+  --info-foreground: 220 35% 8%;
+
+  --shadow-card: 0 12px 28px hsl(0 0% 0% / 0.2);
+  --shadow-elevated: 0 22px 48px hsl(0 0% 0% / 0.28);
+
+  --noise-opacity: 0.04;
+  --noise-blend: soft-light;
+}
+
+/* ── 字体栈:对齐官网 Noto Sans SC + 衬线标题 Noto Serif SC ── */
+:root {
+  --font-sans: "Noto Sans SC", Inter, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-mono: "DM Mono", "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ── 颜色便捷别名 (hsl() 包裹,组件直接 var(--c-xxx)) ── */
+:root {
+  --c-bg: hsl(var(--background));
+  --c-fg: hsl(var(--foreground));
+  --c-card: hsl(var(--card));
+  --c-primary: hsl(var(--primary));
+  --c-primary-fg: hsl(var(--primary-foreground));
+  --c-primary-soft: hsl(var(--primary-soft));
+  --c-muted: hsl(var(--muted));
+  --c-muted-fg: hsl(var(--muted-foreground));
+  --c-border: hsl(var(--border));
+  --c-surface: hsl(var(--surface));
+  --c-surface-raised: hsl(var(--surface-raised));
+  --c-text-2: hsl(var(--text-secondary));
+  --c-text-3: hsl(var(--text-tertiary));
+  --c-success: hsl(var(--success));
+  --c-success-fg: hsl(var(--success-foreground));
+  --c-warning: hsl(var(--warning));
+  --c-danger: hsl(var(--destructive));
+}

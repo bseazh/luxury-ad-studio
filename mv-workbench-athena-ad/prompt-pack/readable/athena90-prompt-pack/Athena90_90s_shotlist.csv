@@ -1,0 +1,19 @@
+﻿id,timecode,duration,section,title,framing,movement,voiceover,visual,environment_id,reference_assets
+S1,00:00-00:05,5,序幕 · 我已存在,序幕·古币初现,ECU,固定俯拍,—,暗室。一点琥珀光缓缓照出古币，雅典娜戴盔浮雕从黑暗中浮现，镭射光纹在币面流动,dark_studio_prologue,"coin_front_macro,laser_side_light"
+S2,00:05-00:10,5,序幕 · 我已存在,序幕·雅典娜凝视,ECU,慢推2cm/s 平视,我已存在两千三百年,推入古币上雅典娜的眼部浮雕，仿佛她在注视镜头,dark_studio_prologue,"coin_front_macro,laser_side_light"
+A1,00:10-00:16,6,第一幕 · 铸造与流转,铸币工坊诞生,WS,缓推 仰拍,我在雅典铸币厂诞生,公元前5世纪雅典铸币工坊全景，金匠在火炉旁锤击金坯,ancient_mint_workshop_wide,minting_texture
+A2,00:16-00:20,4,第一幕 · 铸造与流转,锤击浮雕,ECU,固定 斜侧,—,锤击特写：金匠的手将雅典娜浮雕锤入金坯,ancient_mint_table_macro,minting_texture
+A3,00:20-00:24,4,第一幕 · 铸造与流转,第一位佩戴者,CU,固定 斜侧,第一位把我戴上的人,雅典女祭司将古币贴在颈上,parthenon_naos,coin_front_macro
+A4A,00:24-00:30,6,第一幕 · 铸造与流转,千年流转·权力与创造,CU montage,快切/匹配剪辑,两千三百年间，我守护过掌权者与创造者,罗马元老院女性手部与文艺复兴女画家颈部快切，古币从权力场域流向创造场域,parthenon_naos,coin_front_macro
+A4B,00:30-00:36,6,第一幕 · 铸造与流转,千年流转·坚守与逆行,CU montage,快切/质感转场,我守护过坚守者，也守护过逆行者,维多利亚珠宝匣与二战女军医口袋快切，古币从天鹅绒进入战地制服口袋,stone_oil_lamp_detail,coin_front_macro
+A4C,00:36-00:40,4,第一幕 · 铸造与流转,千年流转·寻找答案的人,CU,快切收束,守护过每一个时代需要答案的人,千禧年女程序员锁骨处古币，CRT冷光与台灯暖光交叠,luxury_corner_office,coin_front_macro
+A5,00:40-00:45,5,第一幕 · 铸造与流转,镭射光纹高潮,ECU,环绕R=15cm 俯拍慢转,每一次流转，都有人为我重新锻造,全片视觉高潮：古币微距环绕，镭射光纹在浮雕表面流动,dark_studio_prologue,"coin_front_macro,laser_side_light"
+B1,00:45-00:50,5,第二幕 · 守护你,现代佩戴·扣上项链,CU,慢推 斜侧,而你，恰好是现在,现代女性双手将雕金镭射雅典娜项链扣上颈后,luxury_corner_office,"wearing_collarbone,laser_side_light"
+B2,00:50-00:55,5,第二幕 · 守护你,现代佩戴·落在锁骨,CU,固定 正面偏低,—,项链扣好，古币落在锁骨处，镭射光纹在晨光中流动,office_window_light_detail,"wearing_collarbone,laser_side_light"
+B3,00:55-01:00,5,第二幕 · 守护你,现代办公室·窗前,MS,慢推 正面,所以我来了,她站在办公室窗前，晨光打在古币上,luxury_corner_office,wearing_collarbone
+B4,01:00-01:04,4,第二幕 · 守护你,签下合同,CU,跟手 掠过,—,她的手签下合同，古币在手腕旁微微晃动,mahogany_contract_desk,wearing_collarbone
+B5,01:04-01:10,6,第二幕 · 守护你,锁骨处古币微距环绕,ECU,环绕R=8cm 俯拍,—,锁骨处古币微距环绕：极近距离环绕，镭射光纹随角度变化流动,office_window_light_detail,"wearing_collarbone,laser_side_light"
+B6,01:10-01:15,5,第二幕 · 守护你,回眸微笑,CU,固定 正面,—,她签完合同，回眸微笑，古币在锁骨处映着光,luxury_corner_office,wearing_collarbone
+C1,01:15-01:22,7,第三幕 · 释义,释义·智慧勇气守护,ECU,固定 俯拍 微幅呼吸,智慧 / 勇气 / 守护,古币正面特写，三个关键词以镭射光纹的方式逐一亮起。建议文字后期叠加，视频素材只生成光纹节奏,dark_studio_prologue,"coin_front_macro,laser_side_light"
+F1,01:22-01:26,4,终幕 · 我找到了你,终幕·光渐暗,ECU,慢拉离 俯拍,不是我选择了你 / 是智慧 / 找到了值得守护的人,古币在暗室中，镜头缓缓拉远，镭射光纹做最后一次流动，然后光渐暗,black_pedestal_finale,"coin_front_macro,laser_side_light"
+F2,01:26-01:30,4,终幕 · 我找到了你,终幕·品牌黑底,title card,固定 居中,—,黑底品牌信息。建议后期叠字，AI视频只生成黑金质感留白背景,black_pedestal_finale,coin_front_macro

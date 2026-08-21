@@ -1,0 +1,74 @@
+# macOS / editors
+.DS_Store
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local secrets and runtime config
+.env
+.env.*
+config.json
+config.local.json
+config.private.json
+*secret*
+*秘密*
+*请勿公开*
+*含API配置*
+
+# BigApple / local agent artifacts
+.bigapple/
+.agents/
+.claude/
+BigApple输出/
+skills-lock.json
+
+# Runtime logs
+*.log
+
+# Generated media and bulky outputs
+output/
+Assets/
+剧本/
+配乐/
+字幕/
+SEEDANCE_2_API.md
+*.mp4
+*.mov
+*.m4v
+*.avi
+*.wav
+*.mp3
+*.aac
+*.zip
+*.tar
+*.tar.gz
+
+# Generated image drops at repo/app root
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.HEIC
+
+# App runtime outputs
+mv-workbench-athena-ad/config.json
+mv-workbench-athena-ad/config.local.json
+mv-workbench-athena-ad/config.private.json
+mv-workbench-athena-ad/server.log
+mv-workbench-athena-ad/mv-workbench-output/
+mv-workbench-athena-ad/mv-workbench-projects/
+mv-workbench-athena-ad/ad-assets/
+mv-workbench-athena-ad/vendor/
+mv-workbench-athena-ad/__pycache__/
+mv-workbench-athena-ad/server_routes/__pycache__/
+mv-workbench-athena-ad/server_services/__pycache__/
+
+# Keep examples/templates
+!mv-workbench-athena-ad/config.example.json

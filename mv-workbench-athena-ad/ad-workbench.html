@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Luxury Ad Studio · 商品广告工作台</title>
+<style>
+  :root{
+    --bg:#08090a;
+    --bg2:#0d0f11;
+    --panel:#14171a;
+    --panel2:#1a1e22;
+    --panel3:#20252a;
+    --text:#f4f1ea;
+    --muted:#aeb4b9;
+    --dim:#717a82;
+    --gold:#c9a96a;
+    --gold2:#ead8ad;
+    --line:#2b3137;
+    --line2:#3a424a;
+    --ok:#8fd3a3;
+    --bad:#ff9a8d;
+    --blue:#9dc8ff;
+    --shadow:rgba(2,4,8,.38);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 18% 0%,rgba(201,169,106,.12),transparent 34rem),
+      radial-gradient(circle at 82% 8%,rgba(157,200,255,.08),transparent 32rem),
+      linear-gradient(180deg,var(--bg),#101316 46%,#08090a);
+    color:var(--text);
+    font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;
+    line-height:1.45;
+  }
+  body:before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:.045;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.75'/%3E%3C/svg%3E");
+  }
+  body>*{position:relative;z-index:1}
+  a{color:var(--gold2);text-decoration:none;transition:color .22s var(--ease)}
+  a:hover{color:#fff2c5}
+  .top{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:rgba(8,9,10,.82);
+    backdrop-filter:blur(18px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    padding:12px 22px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:0 14px 44px rgba(0,0,0,.2);
+  }
+  .logo{
+    font-weight:760;
+    color:var(--text);
+    letter-spacing:0;
+    padding-right:8px;
+  }
+  .spacer{flex:1}
+  .btn{
+    border:1px solid var(--line2);
+    background:linear-gradient(180deg,#20252a,#171a1e);
+    color:var(--text);
+    border-radius:999px;
+    padding:9px 14px;
+    cursor:pointer;
+    font-weight:680;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.18);
+    transition:transform .28s var(--ease),border-color .28s var(--ease),background .28s var(--ease),box-shadow .28s var(--ease),color .28s var(--ease);
+  }
+  .btn:hover{border-color:rgba(234,216,173,.72);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 28px rgba(0,0,0,.28)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid rgba(234,216,173,.72);outline-offset:2px}
+  .btn.primary{background:linear-gradient(180deg,#ecdcae,#b99652);color:#111315;border-color:#ead8ad}
+  .btn.ghost{background:rgba(255,255,255,.03);box-shadow:none}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .btn.warn{border-color:rgba(255,154,141,.45);color:#ffd4ce;background:rgba(255,154,141,.08)}
+  button:disabled{opacity:.55;cursor:wait;transform:none!important}
+  .wrap{max-width:1480px;margin:0 auto;padding:24px}
+  .hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(390px,.88fr);gap:14px;margin-bottom:16px}
+  .card{
+    background:linear-gradient(180deg,rgba(26,30,34,.94),rgba(18,21,24,.96));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:8px;
+    padding:18px;
+    box-shadow:0 22px 70px var(--shadow),inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  h1{margin:0 0 8px;font-size:clamp(26px,3vw,42px);line-height:1.06;color:var(--text);letter-spacing:0;text-wrap:balance}
+  h2{font-size:18px;margin:0 0 12px;color:var(--gold2);letter-spacing:0}
+  h3{font-size:15px;margin:0 0 10px;color:var(--text)}
+  .muted{color:var(--muted);line-height:1.7;max-width:86ch;text-wrap:pretty}
+  .dim{color:var(--dim)}
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:999px;
+    padding:4px 10px;
+    color:var(--muted);
+    font-size:12px;
+    margin:3px;
+    background:rgba(255,255,255,.03);
+    font-variant-numeric:tabular-nums;
+  }
+  .pill.ok{color:var(--ok);border-color:rgba(143,211,163,.36);background:rgba(143,211,163,.08)}
+  .pill.busy{color:var(--gold2);border-color:rgba(201,169,106,.42);background:rgba(201,169,106,.08)}
+  .pill.bad{color:var(--bad);border-color:rgba(255,154,141,.42);background:rgba(255,154,141,.08)}
+  .pill.idle{color:var(--dim)}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(255,255,255,.035)}
+  .stat b{display:block;font-size:21px;color:var(--gold2);font-variant-numeric:tabular-nums}
+  .guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+  .guide-step{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);border-radius:8px;padding:12px}
+  .guide-step b{display:block;color:var(--text);margin-bottom:5px}
+  .tabs{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    margin:16px 0;
+    padding:8px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:8px;
+    background:rgba(10,12,14,.72);
+  }
+  .tab{
+    padding:9px 12px;
+    border:1px solid transparent;
+    border-radius:999px;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    font-weight:650;
+    transition:transform .24s var(--ease),background .24s var(--ease),color .24s var(--ease),border-color .24s var(--ease);
+  }
+  .tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .tab:active{transform:scale(.985)}
+  .tab.active{background:#eef0ed;color:#101214;border-color:#fff;box-shadow:0 8px 26px rgba(255,255,255,.08)}
+  .panel{display:none}
+  .panel.active{display:block;animation:panelIn .38s var(--ease)}
+  @keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+  select,input,textarea{
+    background:#0d0f11;
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:8px;
+    padding:10px 11px;
+    width:100%;
+    font-family:inherit;
+    transition:border-color .24s var(--ease),box-shadow .24s var(--ease),background .24s var(--ease);
+  }
+  select:hover,input:hover,textarea:hover{border-color:var(--line2)}
+  select:focus,input:focus,textarea:focus{border-color:rgba(234,216,173,.58);box-shadow:0 0 0 4px rgba(201,169,106,.08);background:#101316}
+  textarea{min-height:126px;line-height:1.55;font-size:12px;resize:vertical}
+  .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
+  .item,.shot-card{
+    background:linear-gradient(180deg,rgba(24,28,32,.9),rgba(15,17,20,.95));
+    border:1px solid rgba(255,255,255,.075);
+    border-radius:8px;
+    padding:13px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .item-head{display:flex;gap:8px;align-items:flex-start}
+  .item-title{font-weight:760;color:var(--text)}
+  .tag{
+    display:inline-flex;
+    font-size:11px;
+    color:var(--gold2);
+    border:1px solid rgba(201,169,106,.28);
+    border-radius:999px;
+    padding:2px 8px;
+    background:rgba(201,169,106,.07);
+    font-variant-numeric:tabular-nums;
+  }
+  .thumb{
+    width:100%;
+    aspect-ratio:16/9;
+    object-fit:cover;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.08);
+    background:#0b0d0f;
+    margin-top:8px;
+    cursor:zoom-in;
+    transition:transform .3s var(--ease),filter .3s var(--ease),border-color .3s var(--ease);
+  }
+  .thumb:hover{transform:translateY(-1px);filter:saturate(1.06) contrast(1.03);border-color:rgba(234,216,173,.36)}
+  .row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+  .shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+  .shot-meta{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+  .status{
+    white-space:pre-wrap;
+    background:#0b0d0f;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:8px;
+    padding:12px;
+    min-height:72px;
+    color:var(--muted);
+    line-height:1.7;
+    max-height:360px;
+    overflow:auto;
+  }
+  .status .ok{color:var(--ok)}
+  .status .bad{color:var(--bad)}
+  .run-status{
+    margin-top:8px;
+    padding:10px 12px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:8px;
+    background:#0b0d0f;
+    color:var(--muted);
+    min-height:38px;
+    line-height:1.45;
+  }
+  .run-status.ok{color:var(--ok);border-color:rgba(143,211,163,.32)}
+  .run-status.bad{color:var(--bad);border-color:rgba(255,154,141,.38)}
+  .run-status.busy{color:var(--gold2);border-color:rgba(201,169,106,.38)}
+  .asset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .asset img{
+    width:100%;
+    aspect-ratio:1/1;
+    object-fit:cover;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.08);
+    cursor:zoom-in;
+    background:#0b0d0f;
+    transition:transform .3s var(--ease),border-color .3s var(--ease),filter .3s var(--ease);
+  }
+  .asset img:hover{transform:translateY(-2px);border-color:rgba(234,216,173,.4);filter:saturate(1.05)}
+  details{border-top:1px solid rgba(255,255,255,.075);margin-top:10px;padding-top:10px}
+  summary{cursor:pointer;color:var(--gold2);font-weight:720}
+  .video-box video{width:100%;border-radius:8px;border:1px solid rgba(255,255,255,.08);margin-top:8px;background:#000}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#070809;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--gold2)}
+  .preview-modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(10px)}
+  .preview-modal.open{display:flex}
+  .preview-inner{max-width:min(96vw,1500px);max-height:94vh}
+  .preview-inner img{max-width:100%;max-height:86vh;object-fit:contain;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:#050607}
+  .preview-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+  .preview-title{color:var(--text);font-weight:760;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .preview-close{min-width:72px}
+  ::selection{background:rgba(201,169,106,.35);color:#fff}
+  @media(max-width:900px){
+    .wrap{padding:14px}
+    .hero{grid-template-columns:1fr}
+    .grid4{grid-template-columns:repeat(2,1fr)}
+    .shot-grid{grid-template-columns:1fr}
+    .list{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr;gap:6px}
+    .top{align-items:flex-start;flex-wrap:wrap;padding:10px 14px}
+    .tabs{position:relative;overflow-x:auto;flex-wrap:nowrap}
+    .tab{white-space:nowrap}
+  }
+/* Taste redesign v2: cold luxury studio console */
+:root{
+  --bg:#eef0ed;
+  --bg2:#f7f7f4;
+  --panel:#ffffff;
+  --panel2:#f3f4f1;
+  --panel3:#e7e9e4;
+  --text:#151719;
+  --muted:#5f676e;
+  --dim:#8b9298;
+  --gold:#8f6a34;
+  --gold2:#5f421c;
+  --line:#d8dcd5;
+  --line2:#bdc4bc;
+  --ok:#287a48;
+  --bad:#b94636;
+  --blue:#356a9a;
+  --shadow:rgba(45,52,55,.12);
+}
+body{
+  background:
+    radial-gradient(circle at 10% -10%,rgba(255,255,255,.95),transparent 34rem),
+    radial-gradient(circle at 88% 5%,rgba(143,106,52,.12),transparent 30rem),
+    linear-gradient(180deg,#f7f7f4 0%,#ecefea 42%,#e4e7e1 100%);
+  color:var(--text);
+}
+body:before{opacity:.035;mix-blend-mode:multiply}
+.top{
+  top:14px;
+  width:calc(100% - 32px);
+  margin:0 auto;
+  border:1px solid rgba(21,23,25,.09);
+  border-radius:18px;
+  background:rgba(255,255,255,.78);
+  color:var(--text);
+  box-shadow:0 18px 60px rgba(43,49,48,.14),inset 0 1px 0 rgba(255,255,255,.85);
+}
+.logo{
+  color:#101214;
+  font-size:15px;
+  letter-spacing:.02em;
+}
+.top .pill{
+  background:#f2f3ef;
+  border-color:#dfe3dc;
+  color:#5b625f;
+}
+.wrap{padding:34px 24px 28px}
+.hero{
+  grid-template-columns:minmax(0,1.18fr) minmax(400px,.82fr);
+  gap:18px;
+  margin-top:8px;
+}
+.card{
+  position:relative;
+  overflow:hidden;
+  background:rgba(255,255,255,.86);
+  border:1px solid rgba(21,23,25,.08);
+  border-radius:18px;
+  padding:22px;
+  box-shadow:0 24px 80px rgba(38,45,44,.12),inset 0 1px 0 rgba(255,255,255,.92);
+}
+.card:before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:3px;
+  background:linear-gradient(90deg,#151719,#b99a61,#d7ddd5);
+  opacity:.8;
+}
+h1{
+  color:#101214;
+  font-size:clamp(34px,4.4vw,62px);
+  line-height:.98;
+  max-width:13ch;
+}
+h2{
+  color:#151719;
+  font-size:20px;
+  letter-spacing:-.01em;
+}
+h3{color:#151719}
+.muted{color:#5f676e}
+.dim{color:#8b9298}
+.tabs{
+  position:sticky;
+  top:92px;
+  z-index:15;
+  gap:6px;
+  margin:20px 0;
+  padding:8px;
+  background:rgba(247,247,244,.82);
+  border:1px solid rgba(21,23,25,.08);
+  border-radius:18px;
+  box-shadow:0 14px 44px rgba(43,49,48,.1);
+  backdrop-filter:blur(16px);
+}
+.tab{
+  color:#626b69;
+  background:transparent;
+  border-color:transparent;
+  padding:10px 13px;
+}
+.tab:hover{
+  color:#101214;
+  background:#fff;
+  box-shadow:0 8px 24px rgba(36,42,42,.08);
+}
+.tab.active{
+  color:#f8f6ef;
+  background:#151719;
+  border-color:#151719;
+  box-shadow:0 12px 30px rgba(21,23,25,.22);
+}
+.btn{
+  background:#ffffff;
+  border-color:#cfd5ce;
+  color:#151719;
+  box-shadow:0 8px 22px rgba(48,54,54,.09),inset 0 1px 0 rgba(255,255,255,.95);
+}
+.btn:hover{
+  border-color:#151719;
+  background:#f8f8f5;
+  box-shadow:0 14px 32px rgba(48,54,54,.14);
+}
+.btn.primary{
+  background:#151719;
+  color:#fffaf0;
+  border-color:#151719;
+  box-shadow:0 14px 34px rgba(21,23,25,.24);
+}
+.btn.primary:hover{
+  background:#2a2d2f;
+  border-color:#2a2d2f;
+}
+.btn.ghost{
+  background:transparent;
+  color:#4b5355;
+}
+.btn.warn{
+  background:#fff5f1;
+  border-color:#e3b1a6;
+  color:#9f3426;
+}
+select,input,textarea{
+  background:#fbfbf8;
+  border-color:#d7dcd5;
+  color:#151719;
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.86);
+}
+select:focus,input:focus,textarea:focus{
+  background:#fff;
+  border-color:#8f6a34;
+  box-shadow:0 0 0 4px rgba(143,106,52,.12);
+}
+.row{grid-template-columns:136px 1fr}
+.grid4{gap:12px}
+.stat{
+  background:#f8f8f5;
+  border-color:#dde2da;
+  border-radius:14px;
+}
+.stat b{color:#151719}
+.guide-step,.item,.shot-card{
+  background:rgba(255,255,255,.78);
+  border-color:rgba(21,23,25,.08);
+  border-radius:16px;
+  box-shadow:0 12px 34px rgba(48,54,54,.08),inset 0 1px 0 rgba(255,255,255,.9);
+}
+.guide-step b,.item-title{color:#151719}
+.tag{
+  color:#735424;
+  border-color:rgba(143,106,52,.2);
+  background:rgba(143,106,52,.08);
+}
+.pill{
+  color:#5f676e;
+  background:#f8f8f5;
+  border-color:#dce1d9;
+}
+.pill.ok{color:#287a48;border-color:rgba(40,122,72,.28);background:#edf7f0}
+.pill.busy{color:#735424;border-color:rgba(143,106,52,.28);background:#fbf5e8}
+.pill.bad{color:#b94636;border-color:rgba(185,70,54,.26);background:#fff1ed}
+.pill.idle{color:#8b9298}
+.status,.run-status{
+  background:#f9faf7;
+  border-color:#dce1d9;
+  color:#5f676e;
+  border-radius:14px;
+}
+details{border-top-color:#e1e5df}
+summary{color:#5f421c}
+.thumb,.asset img,.video-box video,.preview-inner img{
+  border-color:#dce1d9;
+  border-radius:14px;
+  background:#f2f3ef;
+}
+.thumb:hover,.asset img:hover{border-color:#8f6a34;box-shadow:0 14px 34px rgba(48,54,54,.14)}
+.kbd{
+  background:#151719;
+  border-color:#151719;
+  color:#fffaf0;
+}
+.preview-modal{background:rgba(238,240,237,.84)}
+.preview-title{color:#151719}
+@media(max-width:900px){
+  .top{top:8px;width:calc(100% - 16px)}
+  .tabs{top:120px}
+  .hero{grid-template-columns:1fr}
+  h1{max-width:100%}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">Luxury Ad Studio</div>
+  <span class="pill">无BGM / 无音频</span>
+  <span class="pill">8个章节视频段落</span>
+  <span class="pill">视频默认 720p</span>
+  <div class="spacer"></div>
+  <button class="btn small" onclick="saveBackend()">保存状态</button>
+  <button class="btn small primary" onclick="exportPrompts()">导出提示词包</button>
+  <a class="btn small" href="/prompt-pack/Athena_90s_prompt_pack.zip" download>下载内置包</a>
+</div>
+<div class="wrap">
+  <div class="hero">
+    <div class="card">
+      <h1 id="projectTitle">加载中...</h1>
+      <div class="muted" id="projectIntro"></div>
+      <div style="margin-top:10px" id="chips"></div>
+      <div id="quickGuide"></div>
+      <div id="videoStatusOverview" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>运行配置</h2>
+      <div class="row"><div class="muted">生图 Provider</div><select id="imageProvider" onchange="persist()"><option value="custom">柏拉图AI 生图API（支持参考图时直连）</option><option value="gemini">Gemini / Nano Banana（参考图）</option><option value="mock">Mock占位图（离线测试）</option></select></div>
+      <div style="height:8px"></div>
+      <div class="row"><div class="muted">生图尺寸</div><select id="imageSize" onchange="persist()"><option value="1024x576">1024×576（16:9）</option><option value="1024x1024">1024×1024</option><option value="1536x864">1536×864（16:9）</option><option value="16:9">16:9（如模型支持）</option></select></div>
+      <div style="height:8px"></div>
+      <div class="row"><div class="muted">生图并发</div><select id="imageConcurrency" onchange="persist()"><option value="3">3 张同时生成（推荐）</option><option value="1">1 张顺序生成（最稳）</option><option value="5">5 张同时生成</option><option value="10">10 张同时生成</option></select></div>
+      <div style="height:8px"></div>
+      <div class="row"><div class="muted">生视频 Provider</div><select id="videoProvider" onchange="persist()"><option value="openai-next-seedance2">openai-next Seedance 2.0（720p/无音频）</option><option value="bailian">百炼 HappyHorse（720p）</option><option value="kie-seedance2">KIE SeedDance 2（720p）</option><option value="volcengine-seedance2">火山 Ark Seedance 2（720p）</option></select></div>
+      <div style="height:8px"></div>
+      <div class="row"><div class="muted">视频分辨率</div><select id="videoResolution" onchange="persist()"><option value="720p">720p</option><option value="480p">480p</option></select></div>
+      <div style="height:8px"></div>
+      <div class="row"><div class="muted">批量模式</div><select id="runMode" onchange="persist()"><option value="prompts">只整理/导出提示词</option><option value="images">生成环境+人物+故事板图</option><option value="videos">已有图后提交视频</option><option value="all">生成图后提交视频</option></select></div>
+      <div class="muted" id="apiStatus" style="margin-top:8px">正在检测 API 配置...</div>
+      <div class="toolbar">
+        <button class="btn primary" onclick="runSafely('一键跑当前模式', runSelectedMode)">一键跑当前模式</button>
+        <button class="btn" onclick="runSafely('只跑生图', generateAllImages)">只跑生图</button>
+        <button class="btn" onclick="runSafely('只提交视频', submitAllVideos)">只提交视频</button>
+      </div>
+      <div class="run-status" id="runTaskStatus">未开始运行。</div>
+      <div class="grid4" id="stats"></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" onclick="showTab('overview', this)">总览</button>
+    <button class="tab" onclick="showTab('planning', this)">AI策划</button>
+    <button class="tab" onclick="showTab('prop', this)">1 道具提示词</button>
+    <button class="tab" onclick="showTab('env', this)">2 环境提示词</button>
+    <button class="tab" onclick="showTab('char', this)">3 人物提示词</button>
+    <button class="tab" onclick="showTab('storyboard', this)">4 故事板提示词</button>
+    <button class="tab" onclick="showTab('keyframe', this)">5 精修分镜</button>
+    <button class="tab" onclick="showTab('segmentkeyframe', this)">6 章节关键帧</button>
+    <button class="tab" onclick="showTab('video', this)">7 视频提示词</button>
+    <button class="tab" onclick="showTab('pack', this)">内置提示词包</button>
+    <button class="tab" onclick="showTab('run', this)">运行日志</button>
+  </div>
+
+  <section id="tab-overview" class="panel active">
+    <div class="card">
+      <h2>上传参考图</h2>
+      <div class="muted">先把产品实物、细节、佩戴、材质、人物、场景参考图放进素材库。后续 DeepSeek 策划、章节提示词、生图和视频都会从这里读取参考摘要。</div>
+      <div class="toolbar">
+        <input id="overviewAssetFiles" type="file" accept="image/*" multiple style="max-width:420px">
+        <input id="overviewAssetLabel" placeholder="这批图片说明，例如 产品实物 / 佩戴图 / 场景参考" style="max-width:420px">
+        <button class="btn primary" onclick="runSafely('上传参考图', uploadOverviewAssets)">上传到素材库</button>
+      </div>
+      <div class="muted">建议先上传：产品正反面 / 材质细节 / 佩戴图 / 场景氛围 / 人物气质。命名越清楚，后面推荐引用越准。</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>素材库</h2>
+      <div class="muted">这些是当前项目可复用的参考图。点击图片可预览；生成章节关键帧和视频时，会优先把真实产品图作为身份锁定参考。</div>
+      <div class="asset-grid" id="assetGrid" style="margin-top:12px"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>工作流怎么跑</h2>
+      <div class="muted">
+        1）先确认或编辑道具、环境、人物、故事板、视频提示词；2）生成古币吊坠正反面 8 角度道具板、环境多视角板、人物多视角板、故事板草图；3）在“精修分镜”里用真实商品图和上游参考图生成更准确的 4 格精修故事板；4）“章节关键帧”会按叙事章节整理无箭头连续关键帧；5）视频提交按章节段落生成，合起来就是90秒。视频提交默认 720p、16:9、无音频。<br/>
+        旁白只作为时间/剪辑参考，本工作台的视频提示词已经强制写入 <span class="kbd">Silent video only</span>，不会要求模型生成BGM或音频。中文品牌字、智慧/勇气/守护建议在剪辑软件里后期叠字，不直接让视频模型生成。
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-planning" class="panel">
+    <div class="card">
+      <h2>AI 广告策划</h2>
+      <div class="muted">上传产品/佩戴/材质/场景参考图，再用一段话告诉 DeepSeek 你想拍什么。建议流程：先生成剧本方案，再拆章节，最后生成每章的关键帧/视频提示词；确认提示词后再生图和提交视频。</div>
+      <div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:12px">
+        <label><div class="muted">项目 / 品牌</div><input id="briefBrandName" onchange="updateBrandBriefFromInputs()" placeholder="例如 雅典娜古币吊坠广告"></label>
+        <label><div class="muted">产品类型</div><select id="briefProductCategory" onchange="updateBrandBriefFromInputs()">
+          <option value="luxury jewelry">珠宝首饰</option>
+          <option value="luxury watch">高级腕表</option>
+          <option value="luxury perfume">香水香氛</option>
+          <option value="luxury handbag">高端包袋</option>
+          <option value="luxury leather goods">皮具配饰</option>
+          <option value="luxury fashion">高级成衣</option>
+          <option value="luxury shoes">高端鞋履</option>
+          <option value="luxury eyewear">眼镜墨镜</option>
+          <option value="luxury beauty">美妆护肤</option>
+          <option value="luxury cosmetics">彩妆</option>
+          <option value="luxury wine spirits">葡萄酒 / 烈酒</option>
+          <option value="luxury automotive">豪华汽车</option>
+          <option value="luxury hotel resort">酒店 / 度假村</option>
+          <option value="luxury real estate">高端地产</option>
+          <option value="luxury home decor">家居艺术品</option>
+          <option value="luxury tech">高端科技产品</option>
+          <option value="premium food dessert">高端食品 / 甜品</option>
+          <option value="luxury lifestyle brand">生活方式品牌</option>
+          <option value="other luxury product">其他奢侈品</option>
+        </select></label>
+      </div>
+      <div style="height:8px"></div>
+      <div class="row"><div class="muted">你想拍什么</div><textarea id="briefCreativeText" onchange="updateBrandBriefFromInputs()" placeholder="一句话或一段话都可以：产品卖点、品牌感觉、目标用户、不能跑偏的地方、想要的剧情方向。"></textarea></div>
+      <div class="run-status" style="margin-top:12px">AI 策划会读取“总览”里的素材库参考图。请先在总览上传产品实物、佩戴、材质、人物或场景图，再生成剧本方案。</div>
+      <div class="toolbar">
+        <button class="btn primary" onclick="runSafely('生成剧本方案', generateScriptOptions)">生成剧本方案</button>
+        <button class="btn" onclick="runSafely('拆分章节', generateChapterPlan)">拆分选中剧本为章节</button>
+        <button class="btn" onclick="runSafely('生成章节提示词', generateChapterPrompts)">生成章节提示词</button>
+      </div>
+      <div class="muted" id="deepseekStatus">DeepSeek 状态：未检测</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>剧本方案</h2>
+      <div id="scriptOptionsList" class="list"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>章节规划</h2>
+      <div class="muted">这里的章节会覆盖默认 C01-C08，驱动“章节关键帧”和“章节视频”的列表。生成章节提示词后，后面的生图和视频会优先使用 DeepSeek 返回的可编辑提示词。</div>
+      <div id="aiChapterPlanList" class="shot-grid" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="tab-prop" class="panel"><div class="toolbar"><button class="btn primary" onclick="runSafely('生成全部道具图', () => generateAll('prop'))">生成全部道具图</button><button class="btn warn" onclick="clearGeneratedKind('prop','道具图')">清空全部道具图</button></div><div class="list" id="propList"></div></section>
+  <section id="tab-env" class="panel"><div class="toolbar"><button class="btn primary" onclick="runSafely('生成全部环境图', () => generateAll('environment'))">生成全部环境图</button><button class="btn warn" onclick="clearGeneratedKind('environment','环境图')">清空全部环境图</button></div><div class="list" id="envList"></div></section>
+  <section id="tab-char" class="panel"><div class="toolbar"><button class="btn primary" onclick="runSafely('生成全部人物图', () => generateAll('character'))">生成全部人物图</button><button class="btn warn" onclick="clearGeneratedKind('character','人物图')">清空全部人物图</button></div><div class="list" id="charList"></div></section>
+  <section id="tab-storyboard" class="panel"><div class="toolbar"><button class="btn primary" onclick="runSafely('生成全部故事板图', () => generateAll('storyboard'))">生成全部故事板图</button><button class="btn warn" onclick="clearGeneratedKind('storyboard','故事板图')">清空全部故事板图</button></div><div class="shot-grid" id="storyboardList"></div></section>
+  <section id="tab-keyframe" class="panel"><div class="toolbar"><button class="btn primary" onclick="runSafely('生成全部精修分镜', () => generateAll('keyframe'))">生成全部精修分镜</button><button class="btn warn" onclick="clearGeneratedKind('keyframe','精修分镜')">清空全部精修分镜</button></div><div class="shot-grid" id="keyframeList"></div></section>
+  <section id="tab-segmentkeyframe" class="panel"><div class="card" style="margin-bottom:12px"><h2>章节关键帧</h2><div class="muted">按叙事章节生成干净关键帧图，不再硬按 15 秒三镜头切分。每张图只处理同一章节的相近场景/动作，并明确禁止箭头、文字、分镜边框和导演标注；视频会优先吃对应章节关键帧。</div><div class="toolbar"><button class="btn primary" onclick="runSafely('生成全部章节关键帧', () => generateAll('segment_keyframe'))">生成全部章节关键帧</button><button class="btn warn" onclick="clearGeneratedKind('segment_keyframe','章节关键帧')">清空全部章节关键帧</button></div></div><div class="shot-grid" id="segmentKeyframeList"></div></section>
+  <section id="tab-video" class="panel"><div class="card" style="margin-bottom:12px"><h2>视频状态</h2><div id="videoStatusPanel"></div><div class="toolbar"><button class="btn primary" onclick="runSafely('提交全部章节视频', submitAllVideos)">提交全部章节视频</button><button class="btn" onclick="runSafely('刷新视频状态', pollAllVideos)">刷新视频状态</button><button class="btn" onclick="runSafely('导出全部视频包', exportVideos)">导出全部视频包</button><button class="btn warn" onclick="clearGeneratedKind('video','视频任务/结果')">清空全部视频任务</button></div></div><div class="shot-grid" id="videoList"></div></section>
+  <section id="tab-pack" class="panel">
+    <div class="card">
+      <h2>内置提示词包</h2>
+      <div class="muted">这里已经把“单独提示词包”放进工作台。你可以直接下载完整 ZIP，也可以打开单个文件查看、复制或另存。</div>
+      <div class="toolbar" id="promptPackLinks" style="margin-top:12px"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>文件预览 / 复制</h2>
+      <div class="toolbar" id="promptPackPreviewButtons"></div>
+      <textarea id="promptPackPreview" readonly style="min-height:420px;font-size:12px"></textarea>
+      <div class="toolbar"><button class="btn" onclick="copyPromptPackPreview()">复制当前预览</button></div>
+    </div>
+  </section>
+  <section id="tab-run" class="panel"><div class="card"><h2>运行日志</h2><div class="toolbar"><button class="btn" onclick="clearLog()">清空日志</button><button class="btn" onclick="downloadJSON()">下载当前项目JSON</button></div><div class="status" id="logBox"></div></div></section>
+</div>
+<div class="preview-modal" id="imagePreviewModal" onclick="closeImagePreview(event)">
+  <div class="preview-inner" onclick="event.stopPropagation()">
+    <div class="preview-head"><div class="preview-title" id="imagePreviewTitle"></div><button class="btn small preview-close" onclick="closeImagePreview()">关闭</button></div>
+    <img id="imagePreviewImg" src="" alt="预览图">
+  </div>
+</div>
+<script>
+let project = null;
+let generated = { environment:{}, character:{}, prop:{}, storyboard:{}, keyframe:{}, segment_keyframe:{}, video:{} };
+let assetCache = {};
+let configReady = {};
+let runningTask = false;
+let autoSaveTimer = null;
+let localStorageFullWarned = false;
+let videoPollTimers = {};
+const LS_KEY = 'ad_workbench_athena_state_v6_storyboard_ref_lock';
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeImagePreview();
+});
+const PROMPT_PACK_FILES = [
+  {label:'完整 ZIP', path:'/prompt-pack/Athena_90s_prompt_pack.zip', download:true},
+  {label:'总提示词 Markdown', path:'/prompt-pack/builtin/01_all_prompts.md', preview:true},
+  {label:'环境 Markdown', path:'/prompt-pack/readable/athena90-prompt-pack/Athena90_环境生图提示词.md', preview:true},
+  {label:'人物 Markdown', path:'/prompt-pack/readable/athena90-prompt-pack/Athena90_人物生图提示词.md', preview:true},
+  {label:'故事板 Markdown', path:'/prompt-pack/readable/athena90-prompt-pack/Athena90_故事板提示词.md', preview:true},
+  {label:'视频 Markdown', path:'/prompt-pack/readable/athena90-prompt-pack/Athena90_视频提示词_无BGM.md', preview:true},
+  {label:'完整项目 JSON', path:'/prompt-pack/builtin/00_project.json', preview:true},
+  {label:'环境提示词 JSON', path:'/prompt-pack/builtin/02_environment_prompts.json', preview:true},
+  {label:'人物提示词 JSON', path:'/prompt-pack/builtin/03_character_prompts.json', preview:true},
+  {label:'故事板/视频 JSON', path:'/prompt-pack/builtin/04_storyboard_shots.json', preview:true},
+  {label:'90秒分镜 CSV', path:'/prompt-pack/builtin/05_storyboard_table.csv', preview:true},
+  {label:'内置说明', path:'/prompt-pack/README_内置提示词包.md', preview:true},
+  {label:'中文分项 ZIP', path:'/prompt-pack/Athena90_中文分项提示词包.zip', download:true}
+];
+
+function log(msg, cls=''){
+  const box = document.getElementById('logBox');
+  const line = document.createElement('div');
+  line.className = cls;
+  line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+function setRunStatus(msg, cls=''){
+  const el = document.getElementById('runTaskStatus');
+  if(!el) return;
+  el.className = `run-status ${cls}`.trim();
+  el.textContent = msg;
+}
+async function runSafely(label, fn){
+  if(runningTask){
+    setRunStatus('已有任务正在运行，请等当前任务结束。','busy');
+    log('已有任务正在运行，请等当前任务结束。','bad');
+    return;
+  }
+  runningTask = true;
+  document.querySelectorAll('button.btn').forEach(btn => btn.disabled = true);
+  setRunStatus(`${label}运行中...`,'busy');
+  log(`${label}运行中...`);
+  try{
+    await fn();
+    setRunStatus(`${label}完成。`,'ok');
+  }catch(err){
+    const msg = friendlyErrorMessage(err, `${label}失败`);
+    setRunStatus(`${label}失败：${msg}`,'bad');
+    log(`${label}失败：${msg}`,'bad');
+    console.error(err);
+  }finally{
+    runningTask = false;
+    document.querySelectorAll('button.btn').forEach(btn => btn.disabled = false);
+  }
+}
+function friendlyErrorMessage(err, fallback='操作失败'){
+  const msg = err?.friendlyMessage || err?.message || String(err || fallback);
+  if(err?.retryable || /503|high demand|UNAVAILABLE|高峰|拥塞|暂时不可用/i.test(msg)){
+    return `${msg}\n建议：把生图并发切到 1，稍后重试这一张；如果只是搭流程，可以先切 Mock 占位图继续。`;
+  }
+  return msg || fallback;
+}
+function readableError(value, fallback='未知错误'){
+  if(value === null || value === undefined || value === '') return fallback;
+  if(typeof value === 'string') return value;
+  if(value.message) return readableError(value.message, fallback);
+  try{ return JSON.stringify(value, null, 2); }
+  catch(e){ return String(value); }
+}
+async function readApiJson(resp){
+  try{
+    return await resp.json();
+  }catch(err){
+    return { error: `接口返回了非 JSON 响应（HTTP ${resp.status}）` };
+  }
+}
+function clearLog(){ document.getElementById('logBox').innerHTML=''; }
+function imageTag(src, title='', className='thumb', extraStyle=''){
+  if(!src) return '';
+  const safeSrc = escapeHTML(src);
+  const safeTitle = escapeHTML(title || '图片预览');
+  return `<img class="${className}" src="${safeSrc}" alt="${safeTitle}" data-preview-title="${safeTitle}" title="点击预览" style="${extraStyle}" onclick="openImagePreviewFromImg(this)">`;
+}
+function openImagePreviewFromImg(img){
+  openImagePreview(img?.currentSrc || img?.src || '', img?.dataset?.previewTitle || img?.alt || '图片预览');
+}
+function openImagePreview(src, title='图片预览'){
+  if(!src) return;
+  imagePreviewImg.src = src;
+  imagePreviewTitle.textContent = title;
+  imagePreviewModal.classList.add('open');
+}
+function closeImagePreview(event){
+  if(event && event.target !== imagePreviewModal) return;
+  imagePreviewModal.classList.remove('open');
+  imagePreviewImg.src = '';
+}
+function clearGenerated(kind,id,label=''){
+  if(!generated[kind] || !generated[kind][id]) return;
+  if(!confirm(`清空 ${label || id} 的已生成结果？清空后“生成全部”会重新生成这个空位。`)) return;
+  delete generated[kind][id];
+  persist(); render(); scheduleAutoSave();
+  log(`已清空：${kind} / ${id}`,'ok');
+}
+function clearGeneratedKind(kind,label){
+  const group = generated[kind] || {};
+  const count = Object.keys(group).length;
+  if(!count){ log(`${label} 没有可清空的已生成结果。`); return; }
+  if(!confirm(`清空 ${label} 的 ${count} 个已生成结果？清空后“生成全部”会按空位重新生成。`)) return;
+  generated[kind] = {};
+  persist(); render(); scheduleAutoSave();
+  log(`已清空 ${label}：${count} 个结果`,'ok');
+}
+function scheduleAutoSave(){
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(()=>saveBackend(true).catch(e=>log(`自动保存失败：${e.message}`,'bad')), 1200);
+}
+function showTab(name, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+function persist(){
+  const compactGenerated = JSON.parse(JSON.stringify(generated || {}));
+  for(const group of Object.values(compactGenerated)){
+    if(!group || typeof group !== 'object') continue;
+    for(const [key,value] of Object.entries(group)){
+      if(typeof value === 'string' && value.startsWith('data:image')) group[key] = '';
+    }
+  }
+  const data = { project: project ? {...project, generated: undefined} : null, generated: compactGenerated, imageProvider: imageProvider.value, imageSize: imageSize.value, imageConcurrency: imageConcurrency.value, videoProvider: videoProvider.value, videoResolution: videoResolution.value, runMode: runMode.value };
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+  }catch(e){
+    localStorage.removeItem(LS_KEY);
+    if(!localStorageFullWarned){
+      localStorageFullWarned = true;
+      log('浏览器本地存储已满，已清理浏览器缓存；后续改用后端项目文件持久化。','bad');
+    }
+  }
+  renderStats();
+}
+function restoreLocal(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const data = JSON.parse(raw||'{}');
+    if(data.project?.prompt_revision !== project?.prompt_revision){
+      if(data.generated){
+        generated.environment = data.generated.environment || {};
+        generated.character = data.generated.character || {};
+        generated.prop = data.generated.prop || {};
+        generated.storyboard = {};
+        generated.keyframe = {};
+        generated.segment_keyframe = {};
+        generated.video = {};
+      }
+      restoreSettings(data);
+      log('检测到新版提示词：已保留道具/人物/环境图，旧故事板引用已隐藏，请用新版三宫格提示词重新生成故事板。','ok');
+      return true;
+    }
+    if(data.project) project = data.project;
+    if(data.generated) generated = data.generated;
+    if(!generated.prop) generated.prop = {};
+    if(!generated.keyframe) generated.keyframe = {};
+    if(!generated.segment_keyframe) generated.segment_keyframe = {};
+    if(!generated.video) generated.video = {};
+    restoreSettings(data);
+    return true;
+  }catch(e){ return false; }
+}
+function restoreSettings(data){
+  if(data.imageProvider) imageProvider.value = data.imageProvider;
+  if(data.imageSize) imageSize.value = data.imageSize;
+  if(data.imageConcurrency) imageConcurrency.value = data.imageConcurrency;
+  if(data.videoProvider) videoProvider.value = data.videoProvider;
+  if(data.videoResolution) videoResolution.value = data.videoResolution;
+  if(data.runMode) runMode.value = data.runMode;
+}
+async function restoreBackend(){
+  try{
+    const resp = await fetch('/api/ad/load-state');
+    if(!resp.ok) return false;
+    const data = await resp.json();
+    if(!data.project) return false;
+    if(data.project.prompt_revision !== project?.prompt_revision){
+      const oldGenerated = data.project.generated || {};
+      generated.environment = oldGenerated.environment || {};
+      generated.character = oldGenerated.character || {};
+      generated.prop = oldGenerated.prop || {};
+      generated.storyboard = {};
+      generated.keyframe = {};
+      generated.segment_keyframe = {};
+      generated.video = {};
+      log(`已从本地项目恢复上游生成图：${data.project_id}；旧故事板引用已隐藏。`,'ok');
+      return true;
+    }
+    project = data.project;
+    if(project.generated) generated = project.generated;
+    if(!generated.prop) generated.prop = {};
+    if(!generated.keyframe) generated.keyframe = {};
+    if(!generated.segment_keyframe) generated.segment_keyframe = {};
+    if(!generated.video) generated.video = {};
+    log(`已从本地项目恢复状态：${data.project_id}`,'ok');
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+async function init(){
+  try{ configReady = await (await fetch('/api/ad/config')).json(); }catch(e){ configReady = {}; }
+  const tpl = await (await fetch('/api/ad/template')).json();
+  project = tpl;
+  applyShotCopyCorrections(project);
+  let restored = restoreLocal();
+  if(!restored) restored = await restoreBackend();
+  applyShotCopyCorrections(project);
+  if(!restored){
+    imageProvider.value = configReady.default_image_provider || (configReady.image_api_set ? 'custom' : 'mock');
+    videoProvider.value = configReady.default_video_provider || (configReady.openai_next_key_set ? 'openai-next-seedance2' : 'volcengine-seedance2');
+    videoResolution.value = configReady.openai_next_resolution || '720p';
+    imageSize.value = '1024x576';
+    imageConcurrency.value = '3';
+  }
+  if(configReady.default_image_provider === 'gemini' && configReady.gemini_key_set && imageProvider.value !== 'gemini'){
+    imageProvider.value = 'gemini';
+    log('已切换默认生图 Provider：Gemini / Nano Banana（参考图模式）','ok');
+    persist();
+  }
+  render();
+  const imgName = configReady.image_provider_name || '自定义生图API';
+  const imgModel = configReady.image_model ? ` / ${configReady.image_model}` : '';
+  const geminiModel = configReady.gemini_image_model || 'nano-banana-pro-preview';
+  const vidModel = configReady.openai_next_model || 'doubao-seedance-2-0-260128';
+  const vidRes = configReady.openai_next_resolution || videoResolution.value || '720p';
+  const refUrlMode = configReady.public_reference_url_enabled ? `TOS URL参考 / ${configReady.public_reference_bucket || configReady.public_reference_provider || 'public URL'}` : '参考图URL未启用';
+  apiStatus.textContent = `API状态：生图 ${configReady.gemini_key_set ? '默认 Gemini / ' + geminiModel + ' / ' + refUrlMode : (configReady.image_api_set ? '已配置 ' + imgName + imgModel : '未配置真实接口')}；视频 ${configReady.openai_next_key_set ? '已配置 openai-next Seedance 2.0 / ' + vidModel + ' / ' + vidRes + ' / 无音频 / ' + refUrlMode : '未配置 openai-next'}`;
+  log(`工作台已加载：${project.title}`,'ok');
+  if(configReady.gemini_key_set){ log(`已检测到 Gemini 生图：${geminiModel}，默认用于参考图生成。`,'ok'); }
+  if(configReady.image_api_set){ log(`已检测到生图API：${imgName}${imgModel}`,'ok'); }
+  if(configReady.image_api_set && configReady.image_api_reference_supported){
+    log('柏拉图生图接口已开启参考图 URL 传入；选择柏拉图 Provider 时会直连柏拉图，不再自动切 Gemini。','ok');
+  }
+  if(configReady.image_api_set && !configReady.image_api_reference_supported){
+    log('当前柏拉图生图接口未声明支持参考图；道具/人物/故事板这类需要参考图的任务会要求使用 Gemini / Nano Banana。','bad');
+  }
+  if(configReady.openai_next_key_set){ log(`已检测到视频API：openai-next Seedance 2.0，默认 ${vidRes} / 无音频`,'ok'); }
+  if(configReady.deepseek_key_set){ log(`已检测到 DeepSeek 策划API：${configReady.deepseek_model || 'deepseek-chat'}`,'ok'); }
+  if(configReady.public_reference_url_enabled){ log(`广告参考图已启用 TOS 公网 URL：${configReady.public_reference_bucket || configReady.public_reference_provider}`,'ok'); }
+  else { log('广告参考图 URL 上传未启用；需要在 config.json 配置 public_url_upload，否则不会把 base64 当作模型参考图。','bad'); }
+  if(!configReady.image_api_set && !configReady.gemini_key_set){ log('未检测到真实生图API配置；当前可用 Mock 占位图测试流程。','bad'); }
+  if(!configReady.video_api_set){ log('未检测到真实生视频API配置；请检查 config.json。','bad'); }
+  resumeVideoPolling();
+}
+function applyShotCopyCorrections(p){
+  const envAtelier = (p?.environment_prompts || []).find(x=>x.id==='env_athenian_workshop');
+  if(envAtelier){
+    envAtelier.name = '古典珠宝修复桌 · 暖灯细修';
+    envAtelier.prompt = `cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k
+
+Generate a clean 16:9 environment reference board for a refined antique jewelry restoration atelier, not a forge and not a metalworking shop.
+
+Scene identity: an intimate luxury jewelry worktable with black velvet pad, ivory polishing cloth, brass tweezers, jeweler loupe, small microscope or magnifier, tiny burin, soft brush, warm oil-lamp / amber desk lamp, dark walnut surface, shallow drawers, marble or plaster wall, quiet museum-restoration feeling.
+
+Absolutely no hammer, no anvil, no forge, no furnace, no sparks, no molten metal, no rough workshop, no industrial tools. The mood is delicate inspection and preservation of a finished precious pendant.
+
+Multi-view environment board requirements:
+- View A / establishing wide: full table layout, warm light direction, velvet pad and restoration tools.
+- View B / action mid-shot: close working area where tweezers, loupe, polishing cloth and pendant can be placed.
+- View C / macro detail: velvet texture, cloth, brass tools, lamp reflection and jewelry-scale surface.
+- Environment only: no people, no hands, no necklace, no product hero shot, no readable text, no labels, no arrows, no UI, no storyboard panels.
+
+Output a clean, high-resolution 16:9 environment multi-view reference board for downstream storyboard and video generation.`;
+  }
+  const goldsmith = (p?.character_prompts || []).find(x=>x.id==='char_goldsmith');
+  if(goldsmith){
+    goldsmith.name = '珠宝修复师手部';
+    goldsmith.role = '细修与检视';
+    goldsmith.prompt = `cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k
+
+Create a luxury commercial character/context identity board for delicate jewelry restoration hands. This is not a blacksmith, not a coin maker, not a rough goldsmith.
+
+Character/context: refined jewelry restorer hands at a dark walnut worktable, using brass tweezers, jeweler loupe, tiny burin, soft brush and ivory polishing cloth under warm amber desk light. The gesture is gentle inspection, polishing, micro-adjustment and preservation of a finished precious pendant.
+
+Absolutely no hammer, no anvil, no forge, no sparks, no stamping, no striking, no molten metal, no rough workshop action. Do not show the pendant being created by force or deformed.
+
+Product-use rule: the character must NOT wear the pendant. If the pendant appears, it is a finished real product resting on velvet or cloth, handled gently with tweezers or gloved fingertips, matching the uploaded real product references exactly.
+
+Multi-view board requirements: include hands with tweezers/loupe, polishing gesture, worktable posture and macro tool grip. Clean premium editorial realism, no extra people, no readable text, no UI, no watermark.`;
+  }
+  const toolProp = (p?.prop_prompts || []).find(x=>x.id==='prop_goldsmith_tools');
+  if(toolProp){
+    toolProp.name = '珠宝细修道具 · 镊子放大镜抛光布';
+    toolProp.role = 'delicate jewelry restoration props';
+    toolProp.prompt = `cinematic realism, low saturation warm tone, old money luxury aesthetic, 35mm film grain, shallow depth of field, Rembrandt lighting, editorial fashion photography, muted earth tones, premium jewelry commercial, high texture, 8k
+
+Create a luxury commercial prop multi-view reference board for delicate jewelry restoration tools.
+
+Prop set: brass tweezers, jeweler loupe, small magnifier or microscope lens, tiny burin/engraving needle, soft brush, ivory polishing cloth, black velvet pad, warm amber desk lamp reflection, dark walnut tabletop.
+
+Absolutely no hammer, no anvil, no forge, no furnace, no sparks, no molten metal, no coin blank, no stamping die, no rough industrial tools.
+
+Multi-view prop reference board requirements:
+- View A / hero view: clean arrangement of the delicate tool set on velvet/walnut.
+- View B / macro detail: tweezers, loupe glass, polishing cloth fibers and brass reflections.
+- View C / usage angle: how tools sit next to a finished pendant for gentle inspection and polishing.
+- No people, no hands unless a tiny neutral scale cue is unavoidable; no readable text, no logo, no UI, no watermark.`;
+  }
+  const s02 = (p?.storyboard_shots || []).find(s=>s.id==='S02');
+  if(s02){
+    s02.title = '序幕：金属浮雕线条';
+    s02.visual = 'Slowly push into the engraved metal side-profile relief, helmet edge, shallow carved eye-line and silver-gray surface texture of the real pendant; warm light and holographic reflection glide across the relief without making it look alive.';
+    s02.product_interaction_rule = `${s02.product_interaction_rule || ''}_no_living_eye_no_pupil_no_waking_goddess`;
+  }
+  const a01 = (p?.storyboard_shots || []).find(s=>s.id==='A01');
+  if(a01){
+    a01.title = '诞生：珠宝匠桌初见';
+    a01.visual = 'A refined antique jewelry atelier table under warm oil-lamp light: black velvet pad, ivory polishing cloth, tiny engraving burin, tweezers, loupe and the real pendant resting delicately on the work surface. No hammer, no anvil, no forge, no sparks; the birth feeling comes from careful discovery, inspection and luxury restoration, not striking metal.';
+    a01.environment_id = 'env_athenian_workshop';
+    a01.character_ids = ['char_goldsmith'];
+    a01.prop_ids = ['prop_goldsmith_tools','prop_athena_pendant','prop_laser_reflection'];
+    a01.product_interaction_rule = 'product_only_refined_jewelry_atelier_no_hammer_no_anvil_no_forge_no_sparks_no_striking';
+  }
+  const a02 = (p?.storyboard_shots || []).find(s=>s.id==='A02');
+  if(a02){
+    a02.title = '诞生：金边细修';
+    a02.visual = 'Extreme macro of delicate jewelry finishing: tweezers steady the real pendant near its ornate gold rim while a soft polishing cloth, tiny burin and warm lamp reveal the raised border and silver-gray relief. The action is gentle polishing, inspection and micro-adjustment only. No hammering, no stamping, no anvil, no forge, no sparks, no deformation of the pendant.';
+    a02.environment_id = 'env_athenian_workshop';
+    a02.character_ids = ['char_goldsmith'];
+    a02.prop_ids = ['prop_goldsmith_tools','prop_athena_pendant','prop_laser_reflection'];
+    a02.product_interaction_rule = 'product_only_macro_jewelry_finishing_no_hammer_no_anvil_no_forge_no_sparks_no_striking';
+  }
+}
+function render(){
+  projectTitle.textContent = project.title;
+  projectIntro.textContent = `${project.film_title}｜${project.structure}`;
+  chips.innerHTML = `<span class="pill">环境 ${project.environment_prompts.length}</span><span class="pill">人物 ${project.character_prompts.length}</span><span class="pill">道具 ${(project.prop_prompts||[]).length}</span><span class="pill">分镜 ${project.storyboard_shots.length}</span><span class="pill">总时长 ${project.duration_seconds}s</span>`;
+  renderQuickGuide(); renderPlanning(); renderAssets(); renderEnv(); renderChar(); renderProp(); renderStoryboards(); renderKeyframes(); renderSegmentKeyframes(); renderVideos(); renderStats();
+}
+function ensureAdStrategy(){
+  if(!project.ad_strategy) project.ad_strategy = {};
+  if(!project.ad_strategy.brand_brief) project.ad_strategy.brand_brief = {
+    brand_name: project.title || '',
+    product_name: project.film_title || '',
+    product_category: 'luxury jewelry',
+    audience: '',
+    duration_seconds: project.duration_seconds || 90,
+    style_keywords: '',
+    selling_points: '',
+    brand_story: '',
+    creative_brief: '',
+    must_show: '',
+    must_avoid: 'no generated text, no subtitles, no logo, no watermark, no arrows, no storyboard panels'
+  };
+  if(!Array.isArray(project.ad_strategy.script_options)) project.ad_strategy.script_options = [];
+  if(!project.ad_strategy.chapter_prompts) project.ad_strategy.chapter_prompts = {};
+  return project.ad_strategy;
+}
+function renderPlanning(){
+  if(!document.getElementById('briefBrandName')) return;
+  const strategy = ensureAdStrategy();
+  const b = strategy.brand_brief || {};
+  briefBrandName.value = b.brand_name || '';
+  briefProductCategory.value = b.product_category || '';
+  briefCreativeText.value = b.creative_brief || b.brand_story || b.selling_points || '';
+  deepseekStatus.textContent = `DeepSeek 状态：${configReady.deepseek_key_set ? '已配置 / ' + (configReady.deepseek_model || 'deepseek-chat') : '未配置'}`;
+  renderPlanningAssets();
+  renderScriptOptions();
+  renderAiChapterPlan();
+}
+function updateBrandBriefFromInputs(){
+  const strategy = ensureAdStrategy();
+  const freeText = briefCreativeText.value.trim();
+  strategy.brand_brief = {
+    brand_name: briefBrandName.value.trim(),
+    product_name: briefBrandName.value.trim(),
+    product_category: briefProductCategory.value.trim(),
+    audience: '',
+    duration_seconds: project.duration_seconds || 90,
+    style_keywords: '',
+    selling_points: freeText,
+    brand_story: freeText,
+    creative_brief: freeText,
+    must_show: '',
+    must_avoid: 'no generated text, no subtitles, no logo, no watermark, no arrows, no storyboard panels',
+  };
+  persist(); scheduleAutoSave();
+}
+function renderPlanningAssets(){
+  const box = document.getElementById('planningAssetList');
+  if(!box) return;
+  const assets = project.assets || [];
+  box.innerHTML = assets.length ? assets.map(a=>{
+    const src = `/api/ad/asset/${encodeURIComponent(a.id)}`;
+    return `<div class="asset">${imageTag(src,a.label,'','width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in')}<div class="item-title">${escapeHTML(a.label || a.id)}</div><div class="muted" style="font-size:12px">${escapeHTML(a.use || '')}</div></div>`;
+  }).join('') : `<div class="muted">还没有参考图。先上传产品实物图、佩戴图或场景参考。</div>`;
+}
+async function uploadAssetsFromInputs(fileInputId, labelInputId){
+  const input = document.getElementById(fileInputId);
+  const files = Array.from(input?.files || []);
+  if(!files.length) throw new Error('请先选择要上传的图片');
+  const label = (document.getElementById(labelInputId)?.value || '').trim();
+  project.assets = project.assets || [];
+  for(const file of files){
+    const form = new FormData();
+    form.append('file', file);
+    form.append('label', label || file.name.replace(/\.[^.]+$/, ''));
+    form.append('use', label || '用户上传参考图');
+    const resp = await fetch('/api/ad/upload-asset', {method:'POST', body:form});
+    const data = await readApiJson(resp);
+    if(!resp.ok || data.error) throw new Error(data.error || `上传失败：${file.name}`);
+    project.assets.push(data.asset);
+    log(`已上传参考图：${data.asset.label}`,'ok');
+  }
+  input.value = '';
+  persist(); await saveBackend(true); renderPlanningAssets(); renderAssets();
+}
+async function uploadPlanningAssets(){
+  await uploadAssetsFromInputs('planningAssetFiles','planningAssetLabel');
+}
+async function uploadOverviewAssets(){
+  await uploadAssetsFromInputs('overviewAssetFiles','overviewAssetLabel');
+}
+function selectedScriptOption(){
+  const strategy = ensureAdStrategy();
+  return (strategy.script_options || []).find(x=>x.id === strategy.selected_script_id) || (strategy.script_options || [])[0] || null;
+}
+function selectScriptOption(id){
+  const strategy = ensureAdStrategy();
+  strategy.selected_script_id = id;
+  persist(); renderPlanning(); scheduleAutoSave();
+  log(`已选择剧本方案：${id}`,'ok');
+}
+async function generateScriptOptions(){
+  updateBrandBriefFromInputs();
+  if(!configReady.deepseek_key_set) throw new Error('未配置 DeepSeek API Key。请先在 config.json 配置 deepseek_api_key。');
+  const strategy = ensureAdStrategy();
+  const resp = await fetch('/api/ad/ai/script-options', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({project, brand_brief: strategy.brand_brief, count:4})
+  });
+  const data = await readApiJson(resp);
+  if(!resp.ok || data.error || data.ok === false) throw new Error(data.error || `DeepSeek 剧本方案失败 HTTP ${resp.status}`);
+  const options = data.result?.options || [];
+  if(!options.length) throw new Error('DeepSeek 没有返回剧本方案');
+  strategy.script_options = options;
+  strategy.selected_script_id = options[0].id || '';
+  persist(); renderPlanning(); await saveBackend(true);
+  log(`DeepSeek 已生成 ${options.length} 个剧本方案`,'ok');
+}
+async function generateChapterPlan(){
+  updateBrandBriefFromInputs();
+  if(!configReady.deepseek_key_set) throw new Error('未配置 DeepSeek API Key。请先在 config.json 配置 deepseek_api_key。');
+  const strategy = ensureAdStrategy();
+  const selected = selectedScriptOption();
+  if(!selected) throw new Error('请先生成并选择一个剧本方案');
+  const resp = await fetch('/api/ad/ai/chapter-plan', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({project, brand_brief: strategy.brand_brief, selected_script:selected})
+  });
+  const data = await readApiJson(resp);
+  if(!resp.ok || data.error || data.ok === false) throw new Error(data.error || `DeepSeek 拆分章节失败 HTTP ${resp.status}`);
+  const chapters = data.result?.chapters || [];
+  if(!chapters.length) throw new Error('DeepSeek 没有返回章节规划');
+  strategy.chapter_plan = data.result;
+  persist(); render(); await saveBackend(true);
+  log(`DeepSeek 已拆分 ${chapters.length} 个章节；章节关键帧和视频列表已更新`,'ok');
+}
+async function generateChapterPrompts(){
+  updateBrandBriefFromInputs();
+  if(!configReady.deepseek_key_set) throw new Error('未配置 DeepSeek API Key。请先在 config.json 配置 deepseek_api_key。');
+  const strategy = ensureAdStrategy();
+  const selected = selectedScriptOption();
+  if(!selected) throw new Error('请先生成并选择一个剧本方案');
+  if(!strategy.chapter_plan?.chapters?.length) throw new Error('请先拆分章节，再生成章节提示词');
+  const resp = await fetch('/api/ad/ai/chapter-prompts', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({project, brand_brief: strategy.brand_brief, selected_script:selected, chapter_plan:strategy.chapter_plan})
+  });
+  const data = await readApiJson(resp);
+  if(!resp.ok || data.error || data.ok === false) throw new Error(data.error || `DeepSeek 章节提示词失败 HTTP ${resp.status}`);
+  const list = data.result?.chapter_prompts || [];
+  if(!list.length) throw new Error('DeepSeek 没有返回章节提示词');
+  strategy.chapter_prompt_plan = data.result;
+  strategy.chapter_prompts = {};
+  for(const item of list){
+    const id = item.id || '';
+    if(id) strategy.chapter_prompts[id] = item;
+  }
+  persist(); render(); await saveBackend(true);
+  log(`DeepSeek 已生成 ${list.length} 个章节提示词；后续章节关键帧和视频会优先使用这些提示词`,'ok');
+}
+function renderScriptOptions(){
+  const box = document.getElementById('scriptOptionsList');
+  if(!box) return;
+  const strategy = ensureAdStrategy();
+  const selectedId = strategy.selected_script_id || '';
+  const options = strategy.script_options || [];
+  box.innerHTML = options.length ? options.map(opt=>{
+    const selected = opt.id === selectedId;
+    return `<div class="item"><div class="item-head"><div style="flex:1"><div class="tag">${escapeHTML(opt.id || '')}${selected?' · 已选':''}</div><div class="item-title">${escapeHTML(opt.title || '未命名方案')}</div></div><button class="btn small ${selected?'primary':''}" onclick="selectScriptOption('${escapeHTML(opt.id || '')}')">${selected?'已选择':'选择'}</button></div><div class="muted">${escapeHTML(opt.positioning || '')}</div><p>${escapeHTML(opt.story || '')}</p><div class="shot-meta"><span class="pill">${escapeHTML(opt.visual_style || 'visual')}</span><span class="pill">${escapeHTML(opt.best_for || 'ad')}</span></div><details><summary>策略 / 风险</summary><textarea readonly>${escapeHTML(JSON.stringify({chapter_direction:opt.chapter_direction||[], reference_strategy:opt.reference_strategy||'', risk_notes:opt.risk_notes||[]}, null, 2))}</textarea></details></div>`;
+  }).join('') : `<div class="muted">还没有剧本方案。先填写品牌资料，然后点击“生成剧本方案”。</div>`;
+}
+function renderAiChapterPlan(){
+  const box = document.getElementById('aiChapterPlanList');
+  if(!box) return;
+  const strategy = ensureAdStrategy();
+  const chapters = strategy.chapter_plan?.chapters || [];
+  box.innerHTML = chapters.length ? chapters.map(ch=>{
+    const prompt = chapterPromptFor(ch.id || '');
+    const hasPrompt = Boolean(prompt?.chapter_keyframe_prompt || prompt?.video_prompt);
+    return `<div class="shot-card"><div class="tag">${escapeHTML(ch.id || '')} · ${escapeHTML(ch.duration_seconds || '')}s${hasPrompt?' · 已生成提示词':''}</div><div class="item-title">${escapeHTML(ch.title || '')}</div><div class="muted">${escapeHTML(ch.narrative_goal || '')}</div><div class="shot-meta"><span class="pill">${escapeHTML((ch.source_shot_ids||[]).join('+') || '新章节')}</span><span class="pill">${escapeHTML(ch.product_role || 'product')}</span></div><div class="muted">${escapeHTML(ch.visual_summary || '')}</div><details ${hasPrompt?'open':''}><summary>DeepSeek 章节关键帧提示词</summary><textarea onchange="updateChapterPrompt('${escapeHTML(ch.id || '')}','chapter_keyframe_prompt',this.value)">${escapeHTML(prompt?.chapter_keyframe_prompt || '')}</textarea></details><details ${hasPrompt?'open':''}><summary>DeepSeek 视频提示词</summary><textarea onchange="updateChapterPrompt('${escapeHTML(ch.id || '')}','video_prompt',this.value)">${escapeHTML(prompt?.video_prompt || '')}</textarea></details><details><summary>参考图策略 / 禁止项</summary><textarea onchange="updateChapterPrompt('${escapeHTML(ch.id || '')}','reference_strategy',this.value)">${escapeHTML(prompt?.reference_strategy || ch.reference_strategy || JSON.stringify({chapter:ch, prompt}, null, 2))}</textarea><div class="dim" style="margin:8px 0 4px">负面提示词</div><textarea onchange="updateChapterPrompt('${escapeHTML(ch.id || '')}','negative_prompt',this.value)">${escapeHTML(prompt?.negative_prompt || '')}</textarea></details></div>`;
+  }).join('') : `<div class="muted">还没有章节规划。选择剧本方案后点击“拆分章节”。</div>`;
+}
+function renderQuickGuide(){
+  const guide = document.getElementById('quickGuide');
+  if(!guide) return;
+  guide.innerHTML = `<div class="guide-grid">
+    <div class="guide-step"><b>1. 先看参考图</b><span class="muted">总览里确认真实商品图；后续故事板和视频都会优先吃这些实物参考。</span></div>
+    <div class="guide-step"><b>2. 生成上游素材</b><span class="muted">按道具、环境、人物、故事板、精修分镜、章节关键帧顺序跑；不满意可以清空单张再重跑。</span></div>
+    <div class="guide-step"><b>3. 提交视频</b><span class="muted">视频优先使用无箭头章节关键帧；刷新页面后会自动恢复并继续查询任务状态。</span></div>
+    <div class="guide-step"><b>4. 在线预览</b><span class="muted">任务成功后卡片里会出现播放器；如果只拿到服务商链接，会先显示打开链接。</span></div>
+  </div>`;
+}
+function renderStats(){
+  const envDone = Object.keys(generated.environment||{}).length;
+  const charDone = Object.keys(generated.character||{}).length;
+  const propDone = Object.keys(generated.prop||{}).length;
+  const sbDone = Object.keys(generated.storyboard||{}).length;
+  const keyDone = Object.keys(generated.keyframe||{}).length;
+  const videoTotal = videoSegmentDefinitions().length;
+  const segKeyDone = videoSegmentDefinitions().filter(seg=>generated.segment_keyframe?.[seg.id]).length;
+  const vidDone = videoSegmentDefinitions().filter(seg=>String(generated.video?.[seg.id]?.status||'').toUpperCase()==='SUCCEEDED').length;
+  stats.innerHTML = `<div class="stat"><b>${envDone}/${project.environment_prompts.length}</b><span class="muted">环境图</span></div><div class="stat"><b>${charDone}/${project.character_prompts.length}</b><span class="muted">人物图</span></div><div class="stat"><b>${propDone}/${(project.prop_prompts||[]).length}</b><span class="muted">道具图</span></div><div class="stat"><b>${sbDone}/${project.storyboard_shots.length}</b><span class="muted">故事板图</span></div><div class="stat"><b>${keyDone}/${project.storyboard_shots.length}</b><span class="muted">精修分镜</span></div><div class="stat"><b>${segKeyDone}/${videoTotal}</b><span class="muted">章节关键帧</span></div><div class="stat"><b>${vidDone}/${videoTotal}</b><span class="muted">章节视频完成</span></div>`;
+}
+function renderAssets(){
+  const assets = project.assets || [];
+  assetGrid.innerHTML = assets.length ? assets.map(a=>{
+    const src = `/api/ad/asset/${encodeURIComponent(a.id)}`;
+    return `<div class="asset">${imageTag(src,a.label,'', 'width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in')}<div class="item-title">${escapeHTML(a.label)}</div><div class="muted" style="font-size:12px">${escapeHTML(a.use)}</div></div>`;
+  }).join('') : `<div class="muted">素材库还是空的。请先在上方上传产品实物图、佩戴图、材质图或场景图。</div>`;
+}
+function renderEnv(){
+  envList.innerHTML = project.environment_prompts.map(item=>promptCard('environment', item.id, item.name, item.prompt, item.negative_prompt, generated.environment[item.id])).join('');
+}
+function renderChar(){
+  charList.innerHTML = project.character_prompts.map(item=>promptCard('character', item.id, `${item.name} · ${item.role}`, item.prompt, item.negative_prompt, generated.character[item.id])).join('');
+}
+function renderProp(){
+  propList.innerHTML = (project.prop_prompts||[]).map(item=>promptCard('prop', item.id, `${item.name} · ${item.role||''}`, item.prompt, item.negative_prompt, generated.prop[item.id])).join('');
+}
+function renderStoryboards(){
+  storyboardList.innerHTML = project.storyboard_shots.map(s=>shotCard(s, true)).join('');
+}
+function renderKeyframes(){
+  keyframeList.innerHTML = project.storyboard_shots.map(s=>keyframeCard(s)).join('');
+}
+function renderSegmentKeyframes(){
+  if(!document.getElementById('segmentKeyframeList')) return;
+  segmentKeyframeList.innerHTML = videoSegments().map(s=>segmentKeyframeCard(s)).join('');
+}
+function renderVideos(){
+  videoList.innerHTML = videoSegments().map(s=>videoCard(s)).join('');
+  renderVideoStatusPanels();
+}
+function isActiveVideoStatus(status){
+  return ['PENDING','RUNNING','IN_PROGRESS','UNKNOWN','QUEUED','PROCESSING','SUBMITTED'].includes(String(status || '').toUpperCase());
+}
+function videoPreviewUrl(v){
+  return v?.filename ? `/api/video-file/${encodeURIComponent(v.filename)}` : '';
+}
+function videoStatusInfo(v){
+  const raw = String(v?.status || '未提交').toUpperCase();
+  if(!v || !v.task_id) return {label:'未提交', cls:'idle'};
+  if(raw === 'SUCCEEDED') return {label:'已完成', cls:'ok'};
+  if(raw === 'QUOTA_EXHAUSTED') return {label:'额度不足', cls:'busy'};
+  if(raw === 'FAILED' || raw === 'CANCELED' || raw === 'TIMEOUT') return {label:raw === 'FAILED' ? '失败' : raw, cls:'bad'};
+  if(isActiveVideoStatus(raw)) return {label:'生成中', cls:'busy'};
+  return {label:raw || '未知', cls:'idle'};
+}
+function renderVideoStatusPanels(){
+  const videos = generated.video || {};
+  const shots = videoSegments();
+  const counts = {done:0, active:0, failed:0, submitted:0};
+  const tags = shots.map(s=>{
+    const v = videos[s.id] || {};
+    const info = videoStatusInfo(v);
+    if(v.task_id) counts.submitted += 1;
+    if(info.cls === 'ok') counts.done += 1;
+    if(info.cls === 'busy') counts.active += 1;
+    if(info.cls === 'bad') counts.failed += 1;
+    return `<span class="pill ${info.cls}" title="${escapeHTML(v.task_id || '未提交')}">${s.id} ${escapeHTML(info.label)}</span>`;
+  }).join('');
+  const summary = `<div class="shot-meta"><span class="pill ok">完成 ${counts.done}/${shots.length}</span><span class="pill busy">生成中 ${counts.active}</span><span class="pill bad">失败 ${counts.failed}</span><span class="pill">已提交 ${counts.submitted}</span></div><div>${tags}</div><div class="dim" style="margin-top:8px">刷新页面后，已保存的 Task ID 会自动恢复并继续查询；状态异常时点“刷新视频状态”。</div>`;
+  const panel = document.getElementById('videoStatusPanel');
+  const overview = document.getElementById('videoStatusOverview');
+  if(panel) panel.innerHTML = summary;
+  if(overview) overview.innerHTML = `<h3 style="margin-top:12px">视频生成状态</h3>${summary}`;
+}
+function videoSegmentDefinitions(){
+  const aiChapters = project?.ad_strategy?.chapter_plan?.chapters;
+  if(Array.isArray(aiChapters) && aiChapters.length){
+    return aiChapters.map((ch, index)=>({
+      id: ch.id || `C${String(index + 1).padStart(2,'0')}`,
+      title: ch.title || `章节 ${index + 1}`,
+      shot_ids: Array.isArray(ch.source_shot_ids) ? ch.source_shot_ids : [],
+      duration: Number(ch.duration_seconds || 0) || undefined,
+      ai_chapter: ch,
+    }));
+  }
+  return [
+    {id:'C01', title:'序幕：暗室与金属浮雕', shot_ids:['S01','S02']},
+    {id:'C02', title:'诞生：珠宝桌细修', shot_ids:['A01','A02']},
+    {id:'C03', title:'古代流转：佩戴者与掌权者', shot_ids:['A03','A04']},
+    {id:'C04', title:'传承守护：创造者到战时', shot_ids:['A05','A06','A07']},
+    {id:'C05', title:'现代觉醒：答案与镭射', shot_ids:['A08','A09']},
+    {id:'C06', title:'现代佩戴：扣链到窗前', shot_ids:['B01','B02','B03']},
+    {id:'C07', title:'现代抉择：签约与锁骨微距', shot_ids:['B04','B05']},
+    {id:'C08', title:'终幕：回眸与智慧找到你', shot_ids:['B06','F01']},
+  ];
+}
+function videoSegments(){
+  const shots = project?.storyboard_shots || [];
+  return videoSegmentDefinitions().map((seg, index)=>{
+    const segShots = seg.shot_ids.map(id=>shots.find(s=>s.id===id)).filter(Boolean);
+    const first = segShots[0] || {};
+    const last = segShots[segShots.length - 1] || {};
+    return {
+      ...seg,
+      duration: seg.duration || segShots.reduce((sum, shot)=>sum + Number(shot.duration || 5), 0) || 5,
+      timecode: `${first.timecode || ''}${last.timecode ? ' → ' + last.timecode : ''}`,
+      shots: segShots,
+      index: index + 1,
+      ai_chapter: seg.ai_chapter || null,
+      environment_id: [...new Set(segShots.map(s=>s.environment_id).filter(Boolean))].join(' / '),
+      prop_ids: [...new Set(segShots.flatMap(s=>s.prop_ids || []))],
+      character_ids: [...new Set(segShots.flatMap(s=>s.character_ids || []))],
+    };
+  });
+}
+function getVideoSegment(id){
+  return videoSegments().find(seg=>seg.id===id) || null;
+}
+function chapterPromptFor(id){
+  const strategy = ensureAdStrategy();
+  return strategy.chapter_prompts?.[id] || {};
+}
+function updateChapterPrompt(id,key,val){
+  const strategy = ensureAdStrategy();
+  if(!strategy.chapter_prompts) strategy.chapter_prompts = {};
+  if(!strategy.chapter_prompts[id]) strategy.chapter_prompts[id] = {id};
+  strategy.chapter_prompts[id][key] = val;
+  persist(); scheduleAutoSave();
+}
+const PROP_ASSET_IDS = ['real_17752','real_17753','real_img_6141','real_img_6143','real_img_6144','real_img_6156'];
+const WEARING_ASSET_IDS = ['real_img_6145','real_img_6149','real_img_6151','real_img_6152','real_img_6164','real_img_6168'];
+const STORYBOARD_PRODUCT_LOCK_ASSET_IDS = ['real_17752','real_img_6141','real_17753','real_img_6143','real_img_6144','real_img_6156'];
+function rawAssetIdsForProp(propId){
+  if(propId==='prop_athena_pendant') return PROP_ASSET_IDS;
+  if(propId==='prop_laser_reflection') return ['real_img_6152','real_img_6144','real_img_6141'];
+  return [];
+}
+function propIdsForCharacter(charId){
+  const map = {
+    char_goldsmith: ['prop_goldsmith_tools','prop_athena_pendant'],
+    char_modern_wearer: ['prop_athena_pendant'],
+    char_modern_hands: ['prop_athena_pendant'],
+    char_priestess: ['prop_athena_pendant'],
+    char_roman: ['prop_athena_pendant'],
+    char_renaissance: ['prop_athena_pendant'],
+    char_victorian: ['prop_athena_pendant'],
+    char_wwii_medic: ['prop_athena_pendant'],
+    char_2000s_programmer: ['prop_athena_pendant'],
+  };
+  return map[charId] || [];
+}
+function assetRefItem(assetId, role='商品原图'){
+  const asset = (project.assets||[]).find(a=>a.id===assetId);
+  return asset ? {label:`${role} · ${asset.label||asset.id}`, src:`/api/ad/asset/${encodeURIComponent(asset.id)}`} : null;
+}
+function productLockRole(assetId){
+  const roles = {
+    real_17752: '真实商品正面锁定',
+    real_img_6141: '真实商品正面近景锁定',
+    real_17753: '真实商品反面锁定',
+    real_img_6143: '真实商品反面近景锁定',
+    real_img_6144: '真实商品侧边厚度/雕花边框锁定',
+    real_img_6156: '真实商品吊环链条锁定',
+  };
+  return roles[assetId] || '真实商品锁定';
+}
+function imageRefItem(label, src){
+  return src ? {label, src} : null;
+}
+function pushUniqueRef(refs, ref){
+  if(!ref || !ref.src) return;
+  const key = `${ref.label}|${ref.src}`;
+  if(refs.some(r=>`${r.label}|${r.src}`===key)) return;
+  refs.push(ref);
+}
+function refsForSegmentKeyframeDisplay(segment){
+  const refs = [];
+  const shots = segment?.shots || [];
+  for(const aid of STORYBOARD_PRODUCT_LOCK_ASSET_IDS) pushUniqueRef(refs, assetRefItem(aid, productLockRole(aid)));
+  for(const shot of shots){
+    const kf = imageRefItem(`源精修分镜（只取构图/动作/光影；不要复制箭头标注） · ${shot.id}`, generated.keyframe?.[shot.id]);
+    const sb = imageRefItem(`源故事板（精修缺失时备用；商品外观可能不准） · ${shot.id}`, generated.storyboard?.[shot.id]);
+    pushUniqueRef(refs, kf || sb);
+  }
+  for(const pid of segment.prop_ids||[]){
+    if(pid==='prop_athena_pendant') continue;
+    pushUniqueRef(refs, imageRefItem(`道具辅助 · ${pid}`, generated.prop?.[pid]));
+  }
+  for(const cid of segment.character_ids||[]) pushUniqueRef(refs, imageRefItem(`人物 · ${cid}`, generated.character?.[cid]));
+  for(const envId of [...new Set(shots.map(s=>s.environment_id).filter(Boolean))]){
+    pushUniqueRef(refs, imageRefItem(`环境 · ${envId}`, generated.environment?.[envId]));
+  }
+  return refs.slice(0, 18);
+}
+function refsForDisplay(kind,id, mode='image'){
+  const refs = [];
+  if(kind==='environment') return [];
+  const segment = (kind==='video' || kind==='segment_keyframe') ? getVideoSegment(id) : null;
+  if(segment && kind==='segment_keyframe') return refsForSegmentKeyframeDisplay(segment);
+  if(segment && kind==='video'){
+    const segmentFrame = imageRefItem(`章节干净关键帧（视频主参考） · ${id}`, generated.segment_keyframe?.[id]);
+    return segmentFrame ? [segmentFrame] : [];
+  }
+  if(kind==='prop'){
+    for(const aid of rawAssetIdsForProp(id)){ const ref=assetRefItem(aid,'真实商品'); if(ref) refs.push(ref); }
+  } else if(kind==='character'){
+    const propIds = propIdsForCharacter(id);
+    if(propIds.includes('prop_athena_pendant')){
+      for(const aid of STORYBOARD_PRODUCT_LOCK_ASSET_IDS){
+        const role = productLockRole(aid);
+        const ref=assetRefItem(aid,role);
+        if(ref) refs.push(ref);
+      }
+    }
+    for(const pid of propIds){
+      const ref=imageRefItem(`已生成道具 · ${pid}`, generated.prop?.[pid]);
+      if(ref) refs.push(ref);
+    }
+  } else if(kind==='storyboard' || kind==='keyframe' || kind==='video'){
+    const s = getShot(id);
+    if((s.prop_ids||[]).includes('prop_athena_pendant')){
+      for(const aid of STORYBOARD_PRODUCT_LOCK_ASSET_IDS){
+        const role = productLockRole(aid);
+        const ref=assetRefItem(aid,role);
+        if(ref) refs.push(ref);
+      }
+    }
+    if(kind==='keyframe'){
+      const sb=imageRefItem(`原故事板强制参考（构图/动作/运镜必须遵循；商品外观可纠正） · ${id}`, generated.storyboard?.[id]);
+      if(sb) refs.push(sb);
+    }
+    for(const pid of s.prop_ids||[]){
+      if((kind==='storyboard' || kind==='keyframe' || kind==='video') && pid==='prop_athena_pendant') continue;
+      const ref=imageRefItem(`道具辅助（低于真实商品） · ${pid}`, generated.prop?.[pid]);
+      if(ref) refs.push(ref);
+    }
+    for(const cid of s.character_ids||[]){ const ref=imageRefItem(`人物 · ${cid}`, generated.character?.[cid]); if(ref) refs.push(ref); }
+    const env=imageRefItem(`环境 · ${s.environment_id}`, generated.environment?.[s.environment_id]);
+    if(env) refs.push(env);
+    if(kind==='video'){
+      const kf=imageRefItem(`精修4格分镜（仅画面/运镜参考；商品以真实照片为准） · ${id}`, generated.keyframe?.[id]);
+      const sb=imageRefItem(`故事板（仅构图/动作/运镜；商品外观可能不准） · ${id}`, generated.storyboard?.[id]);
+      if(kf) refs.push(kf);
+      else if(sb) refs.push(sb);
+    }
+  }
+  const limit = mode==='video' ? 18 : kind==='segment_keyframe' ? 18 : kind==='keyframe' ? 12 : kind==='storyboard' ? 12 : 6;
+  return refs.slice(0, limit);
+}
+function referenceStrip(kind,id,mode='image'){
+  const refs = refsForDisplay(kind,id,mode);
+  if(kind==='environment'){
+    return `<div class="item" style="padding:8px;margin-top:8px;background:rgba(0,0,0,.10)"><div class="dim">本次 API 参考图：环境图不上传商品/人物参考，只按空间提示词生成。</div></div>`;
+  }
+  const body = refs.length
+    ? refs.map(r=>`<div title="${escapeHTML(r.label)}" style="width:74px">${imageTag(r.src,r.label,'','width:74px;height:74px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in')}<div class="dim" style="font-size:10px;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHTML(r.label)}</div></div>`).join('')
+    : `<div class="dim">暂无可上传参考图：请先生成上游道具/人物/环境图，或检查真实商品素材。</div>`;
+  return `<details open style="margin-top:8px"><summary>本次 API 参考图（将上传 ${refs.length} 张）</summary><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${body}</div></details>`;
+}
+function promptCard(kind,id,title,prompt,neg,img){
+  const clearBtn = img ? `<button class="btn small warn" onclick="clearGenerated('${kind}','${id}','${escapeHTML(title)}')">清空</button>` : '';
+  return `<div class="item"><div class="item-head"><div style="flex:1"><div class="tag">${id}</div><div class="item-title">${title}</div></div><button class="btn small primary" onclick="runSafely('生成图 ${id}', () => generateImage('${kind}','${id}'))">生成图</button>${clearBtn}</div>${referenceStrip(kind,id)}${img?imageTag(img,`${title} · ${id}`):''}<details><summary>查看/编辑提示词</summary><textarea onchange="updatePrompt('${kind}','${id}',this.value)">${escapeHTML(prompt)}</textarea><div class="dim" style="margin:8px 0 4px">负面提示词</div><textarea onchange="updateNeg('${kind}','${id}',this.value)">${escapeHTML(neg||project.negative_prompt||'')}</textarea><div class="toolbar"><button class="btn small" onclick="copyText(getPrompt('${kind}','${id}'))">复制提示词</button></div></details></div>`;
+}
+function shotCard(s, storyboard=false){
+  const img = generated.storyboard[s.id];
+  const clearBtn = img ? `<button class="btn small warn" onclick="clearGenerated('storyboard','${s.id}','${escapeHTML(s.title)}')">清空</button>` : '';
+  return `<div class="shot-card"><div class="item-head"><div style="flex:1"><div class="tag">${s.id} · ${s.timecode} · ${s.duration}s</div><div class="item-title">${s.title}</div></div><button class="btn small primary" onclick="runSafely('生成故事板 ${s.id}', () => generateImage('storyboard','${s.id}'))">生成故事板</button>${clearBtn}</div><div class="shot-meta"><span class="pill">${s.shot_size}</span><span class="pill">${s.camera}</span><span class="pill">${s.environment_id}</span></div><div class="muted">${s.visual}</div>${referenceStrip('storyboard',s.id)}${img?imageTag(img,`故事板 ${s.id} · ${s.title}`):''}<details><summary>最终故事板提示词（黑白4格，按真实参考图）</summary><textarea readonly>${escapeHTML(buildStoryboardPrompt(s))}</textarea><div class="toolbar"><button class="btn small" onclick="copyText(buildStoryboardPrompt(getShot('${s.id}')))">复制最终故事板提示词</button></div></details><details><summary>原始故事板提示词（可编辑，低优先级）</summary><textarea onchange="updateShot('${s.id}','storyboard_prompt',this.value)">${escapeHTML(s.storyboard_prompt)}</textarea></details></div>`;
+}
+function keyframeCard(s){
+  const img = generated.keyframe?.[s.id];
+  const prompt = buildKeyframePrompt(s);
+  const clearBtn = img ? `<button class="btn small warn" onclick="clearGenerated('keyframe','${s.id}','${escapeHTML(s.title)}')">清空</button>` : '';
+  return `<div class="shot-card"><div class="item-head"><div style="flex:1"><div class="tag">${s.id} · ${s.timecode} · ${s.duration}s</div><div class="item-title">${s.title}</div></div><button class="btn small primary" onclick="runSafely('生成精修分镜 ${s.id}', () => generateImage('keyframe','${s.id}'))">生成精修分镜</button>${clearBtn}</div><div class="shot-meta"><span class="pill">${s.shot_size}</span><span class="pill">${s.camera}</span><span class="pill">${s.environment_id}</span></div><div class="muted">${s.visual}</div>${referenceStrip('keyframe',s.id)}${img?imageTag(img,`精修分镜 ${s.id} · ${s.title}`):''}<details><summary>精修分镜提示词</summary><textarea readonly>${escapeHTML(prompt)}</textarea><div class="toolbar"><button class="btn small" onclick="copyText(buildKeyframePrompt(getShot('${s.id}')))">复制精修分镜提示词</button></div></details></div>`;
+}
+function segmentKeyframeCard(s){
+  const img = generated.segment_keyframe?.[s.id];
+  const prompt = buildSegmentKeyframePrompt(s);
+  const clearBtn = img ? `<button class="btn small warn" onclick="clearGenerated('segment_keyframe','${s.id}','${escapeHTML(s.title)}')">清空</button>` : '';
+  const shotLine = (s.shot_ids||[]).join(' + ');
+  const frameCount = Math.max(4, (s.shots||[]).length * 4);
+  return `<div class="shot-card"><div class="item-head"><div style="flex:1"><div class="tag">${s.id} · ${frameCount}格 · ${escapeHTML(shotLine)}</div><div class="item-title">${s.title}</div></div><button class="btn small primary" onclick="runSafely('生成章节关键帧 ${s.id}', () => generateImage('segment_keyframe','${s.id}'))">生成章节关键帧</button>${clearBtn}</div><div class="shot-meta"><span class="pill">${s.duration}s 章节段落</span><span class="pill">每镜头4格</span><span class="pill">无箭头/无文字/无边框</span><span class="pill">${escapeHTML(s.timecode||'')}</span></div><div class="muted">${escapeHTML((s.shots||[]).map(x=>`${x.id} ${x.title}`).join(' / '))}</div>${referenceStrip('segment_keyframe',s.id)}${img?imageTag(img,`章节关键帧 ${s.id} · ${s.title}`):''}<details open><summary>章节关键帧提示词</summary><textarea readonly>${escapeHTML(prompt)}</textarea><div class="toolbar"><button class="btn small" onclick="copyText(buildSegmentKeyframePrompt(getVideoSegment('${s.id}')))">复制章节关键帧提示词</button></div></details></div>`;
+}
+function videoCard(s){
+  const v = (generated.video||{})[s.id] || {};
+  const file = videoPreviewUrl(v);
+  const status = v.status || '未提交';
+  const info = videoStatusInfo(v);
+  const visualSource = generated.segment_keyframe?.[s.id] ? '视频画面参考：仅章节干净关键帧 + 真实商品锁定' : '请先生成章节关键帧';
+  const clearBtn = generated.video?.[s.id] ? `<button class="btn small warn" onclick="clearGenerated('video','${s.id}','${escapeHTML(s.title)}')">清空</button>` : '';
+  const refreshBtn = v.task_id ? `<button class="btn small" onclick="runSafely('刷新状态 ${s.id}', () => pollVideo('${s.id}', true))">刷新状态</button>` : '';
+  const openBtn = file ? `<a class="btn small primary" href="${file}" target="_blank">打开预览</a>` : '';
+  const remoteBtn = v.video_url ? `<a class="btn small" href="${escapeHTML(v.video_url)}" target="_blank">打开服务商视频</a>` : '';
+  const activeNote = isActiveVideoStatus(status) ? `<div class="muted" style="margin-top:8px">任务已提交，正在排队/生成中。页面刷新后会继续按 Task ID 查询。</div>` : '';
+  const previewNote = file ? `<div class="muted" style="margin-top:8px">视频已保存到本地，可以直接在下方播放器预览。</div>` : (v.video_url ? `<div class="muted" style="margin-top:8px">服务商已返回视频链接；本地文件保存完成后这里会出现播放器。</div>` : '');
+  const errorNote = v.error ? `<div class="bad" style="margin-top:8px;white-space:pre-wrap">错误：${escapeHTML(readableError(v.error))}</div>` : '';
+  const downloadNote = v.download_error ? `<div class="bad" style="margin-top:8px;white-space:pre-wrap">视频已生成但本地下载失败：${escapeHTML(readableError(v.download_error))}</div>` : '';
+  const shotLine = (s.shot_ids||[]).join(' + ');
+  return `<div class="shot-card"><div class="item-head"><div style="flex:1"><div class="tag">${s.id} · ${s.duration}s · ${escapeHTML(shotLine)}</div><div class="item-title">${s.title}</div></div><button class="btn small primary" onclick="runSafely('提交视频 ${s.id}', () => submitVideo('${s.id}'))">提交章节视频</button>${clearBtn}</div><div class="shot-meta"><span class="pill ${info.cls}">状态：${escapeHTML(info.label)}</span><span class="pill">${visualSource}</span><span class="pill">${escapeHTML(s.timecode||'')}</span>${v.provider?`<span class="pill">${escapeHTML(v.provider)}</span>`:''}${v.resolution?`<span class="pill">${escapeHTML(v.resolution)}</span>`:''}${v.progress!==undefined&&v.progress!==null?`<span class="pill">进度 ${escapeHTML(v.progress)}</span>`:''}${v.task_id?`<span class="pill">Task ${escapeHTML(v.task_id)}</span>`:''}</div><div class="muted">${escapeHTML((s.shots||[]).map(x=>`${x.id} ${x.title}`).join(' / '))}</div>${referenceStrip('video',s.id,'video')}<div class="toolbar">${refreshBtn}${openBtn}${remoteBtn}</div>${activeNote}${previewNote}${errorNote}${downloadNote}${file?`<div class="video-box"><video src="${file}" controls muted playsinline preload="metadata"></video></div>`:''}<details open><summary>最终提交给视频模型的章节提示词</summary><textarea readonly>${escapeHTML(buildVideoSegmentPrompt(s))}</textarea><div class="toolbar"><button class="btn small" onclick="copyText(buildVideoSegmentPrompt(getVideoSegment('${s.id}')))">复制章节视频提示词</button>${refreshBtn}</div></details></div>`;
+}
+function escapeHTML(s){return String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+function getPrompt(kind,id){
+  if(kind==='environment') return project.environment_prompts.find(x=>x.id===id)?.prompt||'';
+  if(kind==='character') return project.character_prompts.find(x=>x.id===id)?.prompt||'';
+  if(kind==='prop') return (project.prop_prompts||[]).find(x=>x.id===id)?.prompt||'';
+  return getShot(id)?.storyboard_prompt||'';
+}
+function getShot(id){return project.storyboard_shots.find(x=>x.id===id)||{};}
+function reliefEyeCorrectionRule(s){
+  const text = `${s.id || ''} ${s.title || ''} ${s.visual || ''} ${s.product_interaction_rule || ''}`;
+  if(!/S02|eye|gaze|watch|watching|凝视|眼|睁|唤醒/i.test(text)) return '';
+  return `【实物浮雕眼部硬规则】
+真实商品里是金属浮雕侧脸和雕刻眼线，不是活人眼睛。不要画睁开的真人眼睛，不要画眼球/瞳孔/湿润眼神，不要画女神苏醒或看向观众。
+如果镜头提到 eye / gaze / watching / 凝视 / 眼部，一律解释为：金属浮雕上的浅刻眼线、眉骨、鼻梁、头盔边缘和银灰金属纹理被光线扫过。`;
+}
+function delicateJewelryRule(s){
+  const text = `${s.id || ''} ${s.title || ''} ${s.visual || ''} ${s.product_interaction_rule || ''}`;
+  if(!/A01|A02|goldsmith|workshop|工坊|锤|hammer|anvil|forge|spark|锻|砧|火花|铸/i.test(text)) return '';
+  return `【精美珠宝工艺硬规则】
+本镜头不能使用锤子敲打、砧台锻造、火炉熔铸、火花飞溅、压印成型或粗糙打铁动作。真实商品是已完成的精美吊坠，不能被敲变形。
+如果需要表达“诞生/工艺”，只能用珠宝级细修语言：镊子、放大镜、显微镜、细刻刀、抛光布、软垫、暖灯、轻微擦拭、检查金边、微调吊环、让光扫过雕花边框。`;
+}
+function buildStoryboardPrompt(s){
+  const propLines = (s.prop_ids||[]).map(pid=>`- ${pid}`).join('\n') || '- 无';
+  const charLines = (s.character_ids||[]).map(cid=>`- ${cid}`).join('\n') || '- 无';
+  return `生成一张 16:9 黑白精修故事板图。必须是 4 格连续故事板，横向 2x2 或一行 4 格均可。
+
+核心任务：根据上传的真实商品参考图和上游参考图，生成符合本镜头动作节奏的黑白故事板。真实商品参考图是商品外观最高依据；不要根据文字脑补普通古币、普通金币、普通项链或错误神像。
+
+【参考图使用规则】
+1. 真实商品正面/反面/侧边/吊环链条图决定商品身份、轮廓、边框、吊环、链条、正反面和比例。
+2. 环境/人物/道具参考图只决定场景、角色、动作道具和材质关系。
+3. 如果文字描述和真实商品图冲突，以真实商品图为准。
+4. 不要复制错误生成图里的商品形状。
+
+【黑白故事板输出】
+必须是黑白分镜，不是彩色成片，不是产品摄影，不是单张海报。
+用电影分镜语言表达：清晰构图、光影明暗、运动方向、景别变化、遮挡/显露、反射扫过、镜头节奏。
+可以保留少量导演标注和箭头：红色/蓝色/橙色/绿色标注如果出现，只作为分镜注释；画面主体仍以黑白故事板为主。不要大段文字、字幕、品牌字、UI、水印。
+每一格必须是同一镜头内不同时间点/动作阶段/光影阶段/构图阶段，不能四格都只是同一张产品图的放大。
+每一格里的商品必须保持同一个真实吊坠身份。
+
+${reliefEyeCorrectionRule(s)}
+${delicateJewelryRule(s)}
+
+【镜头摘要】
+${keyframeMotionBrief(s)}
+
+Props to use:
+${propLines}
+Characters to use:
+${charLines}
+Environment to use: ${s.environment_id || ''}
+
+【叙事约束】
+- 产品-only镜头：禁止人物、手、身体部位。
+- 珠宝工艺镜头：不要锤击、不要砧台、不要火花、不要熔炉；只能表现细修、检查、抛光、镊子、放大镜、软垫与暖灯。
+- 佩戴镜头：只能由对应人物佩戴或处理吊坠，吊坠正面朝外时必须匹配真实正面商品。
+- 储藏/携带镜头：按盒子、口袋、桌面或手部动作表现，不要强行戴在脖子上。`;
+}
+function motionOnlyText(text){
+  return String(text || '')
+    .replace(/ancient gold Athena coin|Athena coin pendant|Athena coin|helmeted Athena relief|Athena relief|Athena face|coin face|coin relief|coin/gi, 'the real product pendant')
+    .replace(/the goddess is watching the viewer through gold and shadow/gi, 'light travels across the engraved metal side-profile relief, helmet edge and shallow carved eye-line')
+    .replace(/goddess eye|eye detail|the eye|eyes|eye|gaze|watching|watch/gi, 'engraved metal eye-line and side-profile relief detail')
+    .replace(/hammering|hammer|anvil|forge|sparks|stamping|striking|relief die|gold coin blank|coin blank/gi, 'delicate jewelry finishing, polishing cloth, tweezers, loupe and warm lamp inspection')
+    .replace(/雅典娜古币吊坠正反面|雅典娜古币吊坠|雅典娜银灰浮雕|雅典娜浮雕|雅典娜|古币吊坠|古币|金币|币面|浮雕/g, '真实商品吊坠')
+    .replace(/女神被唤醒|神性转场|凝视|眼神|眼睛|睁眼|眼部|眉眼/g, '金属浮雕侧脸线条和浅刻眼线')
+    .replace(/锤入|锤击|锤子|砧台|锤砧|火炉|熔炉|火花|铸币|金币坯|模具|压印|锻造/g, '珠宝细修、抛光布、镊子、放大镜、暖灯检查')
+    .replace(/Product identity lock:[\s\S]*?(?=Keep|Maintain|The final|$)/gi, 'Product identity must come only from the uploaded real product photos. ');
+}
+function keyframeMotionBrief(s){
+  return `Shot ID: ${s.id} / ${s.title}
+Time window: ${s.timecode} / Duration: ${s.duration}s
+Shot size: ${s.shot_size}
+Camera: ${s.camera}
+Product interaction rule: ${s.product_interaction_rule || ''}
+Motion/action intent only: ${motionOnlyText(s.visual || '')}
+Use the existing storyboard image only as a rough layout map: panel order, camera arrows, light direction and action rhythm. Do not use its pendant design, text labels or product details as truth.`;
+}
+function buildKeyframePrompt(s){
+  const propLines = (s.prop_ids||[]).map(pid=>`- ${pid}`).join('\n') || '- 无';
+  const charLines = (s.character_ids||[]).map(cid=>`- ${cid}`).join('\n') || '- 无';
+  return `生成一张 16:9 精修分镜故事板图，用于后续视频生成。
+核心任务是：根据上传的真实商品参考图，修正/替换故事板草图中不准确的商品画面。真实商品参考图是主依据；原始故事板只提供镜头结构、动作顺序、运镜节奏和光影方向，不提供商品外观依据。
+不要把原始故事板升级成更精致的同款错误图；要把它校正成“真实商品版本”的精修分镜。
+输出必须仍然是多格故事板，不是单张海报、不是单张产品摄影、不是单个 key visual。
+
+【参考图优先级】
+1. 真实商品正面/反面照片是最高优先级，权重大于故事板草图和生成道具图：必须准确保留吊坠实物结构，包括金色雕花外框、凸起珠边/绳纹边、顶部小吊环与链条、银灰色古币中心、头盔雅典娜浮雕、真实圆形比例、正反面关系和真实佩戴/摆放尺度。
+2. 已生成道具图只作为多角度、材质、反光和摆放辅助；如果与真实商品照片冲突，必须以真实商品照片为准。
+3. 故事板草图只作为构图、动作顺序、镜头语言、箭头标注和节奏参考，不作为商品外观最终依据。
+4. 人物和环境参考图必须保留身份、服装轮廓、空间结构、光线方向和材质，不要泛化成无关素材。
+
+【重要纠偏：必须执行】
+上传的故事板草图、旧分镜、已生成道具图里的吊坠外观可能是错误的：可能脸不对、边框不对、吊环不对、比例不对、币面图案不对、正反面不对。不要复制这些错误的吊坠像素，不要把错误草图当成商品身份。
+如果任何参考图之间发生冲突：真实商品正面/反面照片永远胜出。故事板只保留镜头构图、人物动作、物体运动方向、摄影机运动、光线方向和叙事节奏；商品本体必须重新对齐真实商品照片。
+如果提示词里、故事板里、或“已生成道具图”里出现了与实物不同的吊坠外观，一律视为错误演示图，直接忽略其商品形状，不要迁移到精修分镜。
+原始故事板提示词中关于商品名称、商品正反面、吊坠面貌、神像/币面内容的文字也可能是错的，不要照抄这些商品描述；只继承镜头事件、动作顺序、运镜节奏、光影方向和构图关系。
+真实吊坠必须像上传的实物：暖金色立体雕花外框、凸起珠边/绳纹边、顶部小吊环和链条、银灰古币中心、头盔雅典娜浮雕、圆形古币比例、正确正反面区别。不要生成普通金币、普通项链、随意花边、错误头像、错误神像或无关徽章。
+
+${reliefEyeCorrectionRule(s)}
+${delicateJewelryRule(s)}
+
+【输出要求】
+生成更好看的高保真电影分镜故事板：真实材质、准确商品、清晰光影、电影级构图、浅景深、金属反射、暗部层次、体积光、镜头运动感。
+必须是 4 格连续故事板，横向 2x2 或一行 4 格均可；每一格都是同一镜头内的不同时间点/动作阶段/光影阶段/构图阶段。不要输出单张完整成片。
+每格需要有轻量分镜信息：景别、运镜或光线方向可以用很少量箭头/标注表达；但不要让文字喧宾夺主，不要大段说明。
+不要网格纸，不要粗糙低细节铅笔稿，不要让商品变成随意涂鸦。可以保留少量导演分镜标注：红色箭头=身体/物体运动，蓝色箭头=摄影机运动，橙色标记=光线方向，绿色标记=构图/取景。箭头和标记要干净克制，服务于视频模型理解运镜，不要遮挡商品。
+禁止只生成单张精修关键帧。必须是 4 格精修电影分镜；每一格都必须保持商品实物一致。
+必须显式体现光影和运镜：光从哪里来、镜头是 push-in / pullback / overhead / pan / tilt / close-up 还是 fixed，反射如何扫过商品，景深和运动方向如何服务叙事。
+
+【镜头信息】
+Shot ID: ${s.id} / ${s.title}
+Time window: ${s.timecode} / Duration: ${s.duration}s
+Shot size: ${s.shot_size}
+Camera: ${s.camera}
+Product interaction rule: ${s.product_interaction_rule || ''}
+Props to use:
+${propLines}
+Characters to use:
+${charLines}
+Environment to use: ${s.environment_id || ''}
+Original shot idea: ${s.visual || ''}
+
+【叙事约束】
+- 产品-only镜头：禁止人物、手、身体部位。
+- 珠宝工艺镜头：不要锤击、不要砧台、不要火花、不要熔炉；只能表现细修、检查、抛光、镊子、放大镜、软垫与暖灯。
+- 佩戴镜头：只能由对应人物佩戴或处理吊坠，吊坠正面朝外时必须匹配真实正面商品。
+- 储藏/携带镜头：按盒子、口袋、桌面或手部动作表现，不要强行戴在脖子上。
+
+【镜头摘要（替代原始故事板全文；只用于动作/构图/运镜，不提供商品外观）】
+${keyframeMotionBrief(s)}
+
+补充说明：原始故事板全文不再作为精修分镜输入，因为它可能含有过时或错误的商品描述，尤其是吊坠名字、神像内容、正反面朝向和具体视觉细节。精修分镜必须以真实商品锁定图为准，把错误商品描述全部纠正，只保留镜头逻辑。
+
+核心目标：让后续视频模型“吃到”更准确的实物吊坠、真实材质、光影逻辑和镜头构图。`;
+}
+function cameraLanguageForVideo(s){
+  const camera = String(s.camera || '').toLowerCase();
+  const shotSize = s.shot_size || '';
+  const cues = [];
+  if(camera.includes('push')) cues.push('perform a slow forward push-in toward the subject, increasing detail and emotional intensity');
+  if(camera.includes('pull')) cues.push('perform a controlled pullback, revealing more surrounding context while keeping the product readable');
+  if(camera.includes('overhead')) cues.push('use an overhead/top-down camera angle with stable product geometry and clean surface composition');
+  if(camera.includes('fixed')) cues.push('keep the camera mostly locked-off; create motion through light sweep, subject action, focus shift or reflection movement');
+  if(camera.includes('pan')) cues.push('pan smoothly across the scene while maintaining product continuity');
+  if(camera.includes('tilt')) cues.push('tilt smoothly to reveal vertical detail or change emphasis');
+  if(camera.includes('low angle')) cues.push('use a low-angle cinematic view with stronger foreground depth and heroic object presence');
+  if(camera.includes('close') || String(shotSize).includes('CU') || String(shotSize).includes('ECU')) cues.push('use macro/close-up depth of field, crisp metal detail, controlled focus breathing and readable relief texture');
+  if(!cues.length) cues.push('translate the storyboard composition into natural cinematic camera motion, preserving shot size and action rhythm');
+  return cues.join('; ') + '.';
+}
+function buildVideoPrompt(s){
+  const source = generated.keyframe?.[s.id] ? '精修4格分镜' : '故事板';
+  return `${s.video_prompt || ''}
+
+Additional cinematic guidance for this video render:
+- Use the uploaded ${source} as the primary camera/action guide: preserve its framing, shot size, camera movement, action rhythm, light-direction marks, panel rhythm and final composition intent.
+- Treat the uploaded ${source} as visually unreliable for product identity if it conflicts with the real product photos. It may contain a wrong pendant face, wrong rim, wrong bail, wrong proportions or wrong front/back side. Preserve only the camera/action/light/composition intent from that image; correct the pendant using the real product references.
+- Ignore any pendant shape shown in the uploaded ${source} or in any generated prop image if it disagrees with the real product photos. Those are guide images, not identity sources.
+- The storyboard text itself may also contain outdated or wrong pendant naming and iconography; do not copy those words into the final video if they conflict with the real product references.
+- ${reliefEyeCorrectionRule(s) || 'Preserve the real engraved metal relief details from the product references; do not invent living facial expressions on the pendant.'}
+- IMPORTANT: arrows, colored marks, panel borders, labels and notes in the ${source} are NOT visual content. They are director annotations only. Convert them into natural motion, camera movement, lighting behavior and composition. The final video image must contain zero arrows, zero labels, zero storyboard borders, zero captions, zero UI and zero production notes.
+- Camera language for this shot: ${cameraLanguageForVideo(s)}
+- Lighting language for this shot: use motivated cinematic lighting, visible metal reflections, depth of field, shadow movement, light sweep and practical light direction from the reference. If the reference has orange light marks, treat them as light direction instructions only; do not render orange marks.
+- Product identity remains locked to the real product references above every generated storyboard/keyframe: warm gold ornate sculptural rim, raised beaded/rope border, small top bail and chain, antique silver-gray coin center, helmeted Athena relief, true circular scale and correct front/back orientation.
+- Never let a storyboard sketch or generated pendant reference override the real product photos. The real photos define the pendant face, rim, bail, scale, side distinction and surface relief.
+- If the ${source} is visually inaccurate about the pendant, correct it using the real product lock images while preserving the same camera path and action rhythm.`;
+}
+function videoShotBlock(shot, index){
+  const start = index * 5;
+  const end = start + 5;
+  const source = generated.keyframe?.[shot.id] ? '精修4格分镜' : '故事板';
+  return `${start}-${end}s · ${shot.id} · ${shot.title}
+- Use the uploaded ${source} for ${shot.id} as the camera/action/light reference for this time range.
+- Shot size / camera: ${shot.shot_size || ''} / ${shot.camera || ''}
+- Corrected visual target: ${shot.visual || ''}
+- Product interaction rule: ${shot.product_interaction_rule || ''}
+- Camera translation: ${cameraLanguageForVideo(shot)}
+- ${reliefEyeCorrectionRule(shot) || 'Pendant relief stays engraved metal, never a living face or animated eye.'}
+- ${delicateJewelryRule(shot) || 'Use refined luxury jewelry handling; keep the pendant pristine and physically correct.'}`;
+}
+function segmentKeyframeBeat(shot, index){
+  const start = index * 5;
+  const end = start + 5;
+  return `${start}-${end}s · ${shot.id} · ${shot.title}
+- Visual target: ${shot.visual || ''}
+- Shot size / camera: ${shot.shot_size || ''} / ${shot.camera || ''}
+- Product rule: ${shot.product_interaction_rule || ''}
+- Camera and light intent: ${cameraLanguageForVideo(shot)}
+- ${reliefEyeCorrectionRule(shot) || 'Keep the pendant relief as engraved metal, not a living face.'}
+- ${delicateJewelryRule(shot) || 'Keep product handling refined, premium and physically plausible.'}`;
+}
+function buildSegmentKeyframePrompt(segment){
+  const plannedPrompt = chapterPromptFor(segment?.id || '')?.chapter_keyframe_prompt;
+  if(plannedPrompt){
+    return `${plannedPrompt}
+
+工作台硬约束：
+- 输出为 16:9 章节干净关键帧参考图，用于后续视频生成。
+- 真实产品/用户上传参考图优先级最高；如果旧故事板、旧生图或文字描述冲突，以真实参考图为准。
+- 禁止箭头、方向线、运动线、文字、编号、字幕、logo、UI、水印、明显边框和导演标注。`;
+  }
+  const shots = segment?.shots || [];
+  const ai = segment?.ai_chapter || {};
+  const beats = shots.length ? shots.map((shot, i)=>segmentKeyframeBeat(shot, i)).join('\n\n') : `AI章节 · ${ai.title || segment.title}
+- Visual target: ${ai.visual_summary || ai.keyframe_prompt_brief || ''}
+- Narrative goal: ${ai.narrative_goal || ''}
+- Camera and light intent: ${ai.camera_language || ''}; ${ai.lighting || ''}
+- Product role: ${ai.product_role || ''}
+- Must avoid: ${(ai.must_avoid || []).join('；')}`;
+  const frameCount = Math.max(4, shots.length * 4);
+  const layout = shots.length <= 2 ? '2行 x 4列' : '3行 x 4列';
+  return `生成一张 16:9 的“章节视频关键帧参考图”。必须是 ${frameCount} 格连续关键帧，推荐 ${layout}，按从左到右、从上到下阅读，表现这个章节段落的时间推进。
+
+章节：${segment.id} · ${segment.title}
+源镜头：${(segment.shot_ids||[]).join(' → ')}
+章节时长：${segment.duration || frameCount} 秒
+AI章节摘要：${ai.visual_summary || ai.narrative_goal || ''}
+
+核心目标：
+这不是粗糙故事板，不是带箭头的导演草图，也不是漫画分镜。它是一张给视频模型读取的干净成片关键帧参考图：每个小格都像真实广告视频中的一帧，连续、漂亮、真实、贴近实物。
+
+绝对禁止：
+- 禁止箭头、方向线、运动线、橙色标记、手绘标注、文字、编号、字幕、logo、UI、水印。
+- 禁止明显的分镜边框、黑框、白框、格子标签、panel division。12个关键帧可以自然排布，但不要让视频模型误以为画面里真的有边框。
+- 禁止把上传参考图中的箭头、文字、色块、边框复制进画面；这些只作为构图/运镜/光影提示。
+- 禁止把错误故事板中的错误吊坠形状当作商品。真实商品照片永远最高优先级。
+
+真实商品锁定，必须强制贴近上传的真实手持商品照片：
+- 这是一个手工感很强的金色粗雕花外圈吊坠，不是平滑规整金币，不是普通古币，不是标准博物馆徽章。
+- 外圈是厚实、凹凸不规则、金色花纹/颗粒质感的边框；不要画成过于薄、过于圆滑、过于机械对称的边。
+- 中心是银灰旧金属圆片，右侧朝向的头盔雅典娜侧脸浮雕；不要改成正脸、猫头鹰、月桂叶主图、现代头像、活人脸或睁眼表情。
+- 顶部是独立圆环吊扣连接链条，圆环和吊坠比例要接近真实照片；不要画错误的大三角吊坠扣、现代珠宝瓜子扣或夸张链条。
+- 尺度要贴近真实手持图：吊坠在手指/锁骨上是小而厚的真实首饰，不是巨大奖章。
+- 如果上传的精修分镜、故事板或生成图与真实商品照片冲突，必须无条件纠正为真实商品照片的外观。
+
+章节关键帧节奏：
+- 每个源镜头分配 4 个连续关键帧：起始构图、动作推进、细节/光影变化、过渡到下一个动作。
+- 不同章节不要混杂无关内容；本图只服务当前章节，不要把现代佩戴、工坊细修、战时口袋、电脑屏幕硬塞在同一格里，除非它们属于本章节源镜头。
+- 镜头之间要有连续性：吊坠位置、光线方向、手/道具动作、焦点变化或镜头运动要自然接上，不要每个镜头都从远景重新开始。
+
+源镜头计划：
+${beats}
+
+画面风格：
+cinematic realism, premium luxury jewelry commercial, soft motivated light, visible metal reflections, shallow depth of field, elegant camera rhythm, beautiful product detail, high-end editorial realism.`;
+}
+function buildVideoSegmentPrompt(segment){
+  const plannedPrompt = chapterPromptFor(segment?.id || '')?.video_prompt;
+  if(plannedPrompt){
+    return `${plannedPrompt}
+
+Workbench hard constraints:
+- Generate one continuous ${segment?.duration || 10}-second silent 16:9 luxury commercial chapter segment, no audio.
+- Use the uploaded chapter clean keyframe sheet as the only storyboard/timing/composition reference for this video submission.
+- Real product reference photos are the absolute identity lock. Correct any inaccurate generated keyframe or old storyboard detail using the real product references.
+- No arrows, direction marks, orange marks, labels, captions, subtitles, storyboard borders, panel divisions, UI, watermark or production notes can appear in the final video.
+- Translate all camera language into natural cinematic motion, focus shifts, light sweeps and product/action continuity.`;
+  }
+  const shots = segment?.shots || [];
+  const ai = segment?.ai_chapter || {};
+  const blocks = shots.map((shot, i)=>videoShotBlock(shot, i)).join('\n\n');
+  const shotIds = shots.map(s=>s.id).join(' → ');
+  return `Generate one continuous ${segment.duration || 10}-second silent luxury jewelry commercial chapter segment, 16:9, cinematic realism, no audio.
+
+Chapter segment: ${segment.id} · ${segment.title}
+Source shot order: ${shotIds || 'AI chapter plan'}
+Duration: ${segment.duration || 10} seconds
+AI chapter brief: ${ai.video_prompt_brief || ai.visual_summary || ai.narrative_goal || ''}
+
+Primary reference rule:
+Use the uploaded chapter clean keyframe sheet as the only storyboard/timing/composition reference for this video submission. Do not use refined 4-grid storyboards, rough storyboards or old storyboard images as video references.
+
+Most important priority:
+1. Real product reference photos are the absolute identity lock for the pendant: thick handmade-looking warm gold irregular carved rim, small separate top ring bail and chain, antique silver-gray coin center, right-facing helmeted Athena relief, true circular scale, correct front/back/side details.
+2. The uploaded chapter clean keyframe sheet defines composition, action rhythm, lighting direction and camera language. If it shows the pendant inaccurately, correct the pendant using the real product photos.
+3. Do not copy old storyboard mistakes, rough sketch shapes, owl coin faces, front-facing goddess faces, wrong smooth coin rims, wrong triangular bails, wrong chains, hammer/anvil/forge imagery, or living eyes.
+
+Hard visual bans:
+- No arrows, no direction marks, no orange marks, no labels, no text, no captions, no subtitles, no storyboard borders, no panel divisions, no UI, no production notes.
+- If a reference image contains arrows, panel borders or marks, interpret them only as director instructions for camera motion and light direction. They must never appear inside the final video.
+- Do not restart every 5 seconds with a wide establishing shot. Start each time range directly at its specified framing and action.
+
+Continuity rule:
+Make this a single coherent chapter clip. The end of each 5-second source beat should naturally lead into the next beat through matched pendant position, lighting direction, hand/product motion, focus pull, reflection sweep or camera drift. Keep the same pendant identity and material logic across the whole segment.
+
+Chapter beat plan:
+${blocks || `- Visual summary: ${ai.visual_summary || ''}
+- Camera language: ${ai.camera_language || ''}
+- Lighting: ${ai.lighting || ''}
+- Product role: ${ai.product_role || ''}
+- Must avoid: ${(ai.must_avoid || []).join('; ')}`}
+
+Lighting and camera:
+Use motivated cinematic lighting, controlled metal reflections, soft shadow travel, shallow depth of field where appropriate, micro focus shifts, and visible light sweeps across the relief and gold rim. Preserve the intended camera language from each source shot, but translate storyboard arrows into natural camera movement only.
+
+Final output should feel like a clean premium product video key segment, not a storyboard, not a collage, not a split screen.`;
+}
+function updatePrompt(kind,id,val){
+  const arr = kind==='environment'?project.environment_prompts:kind==='character'?project.character_prompts:(project.prop_prompts||[]);
+  const item = arr.find(x=>x.id===id); if(item) item.prompt = val; persist();
+}
+function updateNeg(kind,id,val){
+  const arr = kind==='environment'?project.environment_prompts:kind==='character'?project.character_prompts:kind==='prop'?(project.prop_prompts||[]):project.storyboard_shots;
+  const item = arr.find(x=>x.id===id); if(item) item.negative_prompt = val; persist();
+}
+function updateShot(id,key,val){ const s=getShot(id); s[key]=val; persist(); }
+async function copyText(text){ await navigator.clipboard.writeText(text||''); log('已复制到剪贴板','ok'); }
+function cacheBustedImageUrl(value){
+  const text = String(value || '');
+  if(!text || text.startsWith('data:image')) return text;
+  const sep = text.includes('?') ? '&' : '?';
+  return `${text}${sep}v=${Date.now()}`;
+}
+async function assetDataURL(assetId){
+  if(assetCache[assetId]) return assetCache[assetId];
+  const asset = (project.assets||[]).find(a=>a.id===assetId);
+  if(!asset) return '';
+  const blob = await (await fetch(`/api/ad/asset/${encodeURIComponent(asset.id)}`)).blob();
+  const dataUrl = await new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(blob);});
+  assetCache[assetId] = dataUrl; return dataUrl;
+}
+async function imageValueToDataUrl(value){
+  const text = String(value || '');
+  if(!text) return '';
+  if(text.startsWith('data:image')) return text;
+  if(text.startsWith('/') || text.startsWith('http://') || text.startsWith('https://')){
+    const blob = await (await fetch(text)).blob();
+    return await new Promise((res,rej)=>{const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(blob);});
+  }
+  return text;
+}
+async function refsFor(kind,id){
+  const refs = [];
+  if(kind==='storyboard' || kind==='keyframe'){
+    const s = getShot(id);
+    if(kind==='keyframe' && generated.storyboard?.[id]) refs.push(await imageValueToDataUrl(generated.storyboard[id]));
+    for(const pid of s.prop_ids||[]) if(generated.prop?.[pid]) refs.push(await imageValueToDataUrl(generated.prop[pid]));
+    for(const cid of s.character_ids||[]) if(generated.character[cid]) refs.push(await imageValueToDataUrl(generated.character[cid]));
+    if(generated.environment[s.environment_id]) refs.push(await imageValueToDataUrl(generated.environment[s.environment_id]));
+  } else if(kind==='environment'){
+    return [];
+  } else if(kind==='character'){
+    for(const pid of propIdsForCharacter(id)){
+      if(generated.prop?.[pid]) refs.push(await imageValueToDataUrl(generated.prop[pid]));
+    }
+  } else {
+    for(const aid of rawAssetIdsForProp(id)) { const d=await assetDataURL(aid); if(d) refs.push(d); }
+  }
+  return refs.slice(0,6);
+}
+async function refUploadsFor(kind,id){
+  const displayRefs = refsForDisplay(kind,id);
+  const uploads = [];
+  for(const ref of displayRefs){
+    const data = await imageValueToDataUrl(ref.src);
+    if(data) uploads.push({label: ref.label, data});
+  }
+  return uploads.slice(0, kind==='segment_keyframe'?18:kind==='keyframe'?12:kind==='storyboard'?12:6);
+}
+function base64Payload(dataUrl){
+  const text = String(dataUrl || '');
+  return text.startsWith('data:') ? text.split(',', 2)[1] || '' : text;
+}
+const tosReferenceCache = new Map();
+async function digestText(value){
+  const bytes = new TextEncoder().encode(String(value || ''));
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function uploadReferenceToTos(ref, fallbackLabel){
+  if(ref.url && /^https?:\/\//.test(ref.url)) return ref;
+  const data = ref.data || ref.base64 || '';
+  if(!data) return null;
+  const cacheKey = await digestText(`${ref.label || ref.name || fallbackLabel || 'reference'}|${data.slice(0,128)}|${data.length}`);
+  if(tosReferenceCache.has(cacheKey)) return tosReferenceCache.get(cacheKey);
+  const resp = await fetch('/api/ad/upload-reference', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({label: ref.label || ref.name || fallbackLabel || 'reference', data, mime: ref.mime || 'image/jpeg'})
+  });
+  const out = await resp.json();
+  if(!resp.ok || out.error) throw new Error(out.error || 'TOS参考图上传失败');
+  const uploaded = {label: out.label || ref.label || fallbackLabel || 'reference', url: out.url, mime: out.mime || ref.mime || 'image/jpeg', name: ref.name};
+  tosReferenceCache.set(cacheKey, uploaded);
+  return uploaded;
+}
+async function uploadReferencesToTos(refs, scope){
+  const started = performance.now();
+  const uploads = await Promise.all((refs||[]).map((ref, i)=>uploadReferenceToTos(ref, `${scope || 'reference'}_${i+1}`)));
+  const out = uploads.filter(Boolean);
+  if(out.length) log(`TOS参考图URL准备完成：${scope || 'reference'} / ${out.length} 张 / ${((performance.now()-started)/1000).toFixed(1)}s`);
+  return out;
+}
+function providerForImageRequest(kind, id, refs){
+  const selected = imageProvider.value || 'mock';
+  if(!refs.length) return selected;
+  if(selected === 'gemini') return 'gemini';
+  if(configReady.gemini_key_set){
+    log(`检测到 ${kind}/${id} 有 ${refs.length} 张参考图，已自动改用官方 Gemini / Nano Banana inline 多图参考，避免柏拉图/TOS 上传卡住。`);
+    return 'gemini';
+  }
+  if(selected === 'custom' && configReady.image_api_reference_supported) return 'custom';
+  if(selected === 'mock') return 'mock';
+  throw new Error('这个任务需要真实参考图，但当前柏拉图 custom 接口没有可验证的参考图上传能力。请先在 config.json 配置 gemini_api_key，或换成明确支持图生图/参考图的接口。');
+}
+async function generateImage(kind,id){
+  let item, prompt, neg, title;
+  if(kind==='environment'){ item=project.environment_prompts.find(x=>x.id===id); prompt=item.prompt; neg=item.negative_prompt; title=item.name; }
+  else if(kind==='character'){ item=project.character_prompts.find(x=>x.id===id); prompt=item.prompt; neg=item.negative_prompt; title=item.name; }
+  else if(kind==='prop'){ item=(project.prop_prompts||[]).find(x=>x.id===id); prompt=item.prompt; neg=item.negative_prompt; title=item.name; }
+  else if(kind==='keyframe'){ item=getShot(id); prompt=buildKeyframePrompt(item); neg=item.storyboard_negative_prompt; title=item.title; }
+  else if(kind==='segment_keyframe'){ item=getVideoSegment(id); prompt=buildSegmentKeyframePrompt(item); neg=chapterPromptFor(id)?.negative_prompt || project.negative_prompt || ''; title=item.title; }
+  else { item=getShot(id); prompt=buildStoryboardPrompt(item); neg=item.storyboard_negative_prompt; title=item.title; }
+  if(!generated[kind]) generated[kind] = {};
+  log(`开始生图：${kind} / ${id} / ${title}`);
+  setRunStatus(`正在生图：${kind} / ${id} / ${title}`,'busy');
+  const referenceUploads = await refUploadsFor(kind,id);
+  const provider = providerForImageRequest(kind, id, referenceUploads);
+  const referenceLabels = referenceUploads.map(r=>r.label);
+  let referenceUrls = [];
+  let referenceImages = [];
+  if(provider === 'gemini'){
+    referenceImages = referenceUploads.map(r=>r.data).filter(Boolean);
+    if(referenceImages.length) log(`本次参考图：${referenceImages.length} 张将由后端压缩后 inline 传给 Gemini；实际 provider：${provider}`);
+  } else {
+    referenceUrls = await uploadReferencesToTos(referenceUploads, `${kind}_${id}`);
+    if(referenceUrls.length) log(`本次参考图：${referenceUrls.length} 张已上传 TOS，生图 API 使用 URL 参考；实际 provider：${provider}`);
+  }
+  const body = { provider, kind, id, title, subtitle: project.title, prompt, negative_prompt:neg, ratio:'16:9', size:imageSize.value, reference_urls: referenceUrls, reference_images: referenceImages, reference_image_labels: referenceLabels };
+  let resp;
+  try{
+    resp = await fetch('/api/ad/generate-image', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }catch(err){
+    const hint = provider === 'gemini'
+      ? '生图请求连接中断。Gemini / Nano Banana 高峰期可能会长时间排队或断开；请稍后重试，或先切到 Mock/其它接口继续搭流程。'
+      : '生图请求连接中断，请确认本地后端服务仍在运行。';
+    log(`${hint} 原始错误：${err?.message || err}`,'bad');
+    throw new Error(hint);
+  }
+  const data = await readApiJson(resp);
+  if(!resp.ok || data.error){
+    const rawMsg = data.error || `HTTP ${resp.status}`;
+    const err = new Error(rawMsg);
+    err.retryable = Boolean(data.retryable) || resp.status === 429 || resp.status === 503;
+    err.friendlyMessage = err.retryable
+      ? `生图失败 ${id}：Gemini / Nano Banana 当前高峰拥塞，暂时没有拿到图。`
+      : `生图失败 ${id}：${rawMsg}`;
+    log(friendlyErrorMessage(err),'bad');
+    throw err;
+  }
+  generated[kind][id] = cacheBustedImageUrl(data.web_url || data.data_url);
+  log(`生图完成：${id}`,'ok');
+  persist(); render(); scheduleAutoSave(); return data.data_url;
+}
+function getImageConcurrency(){
+  const n = parseInt(imageConcurrency?.value || '3', 10);
+  return Math.max(1, Math.min(10, Number.isFinite(n) ? n : 3));
+}
+async function runConcurrent(items, limit, worker){
+  let cursor = 0;
+  let completed = 0;
+  const errors = [];
+  async function next(){
+    while(cursor < items.length){
+      const index = cursor++;
+      const item = items[index];
+      try{
+        await worker(item, index);
+      }catch(err){
+        errors.push({item, error: err});
+        log(`任务失败：${item.id || index} · ${err?.message || err}`,'bad');
+      }finally{
+        completed += 1;
+        setRunStatus(`并发处理中：${completed}/${items.length} 完成，${Math.min(limit, items.length)} 路并发`,'busy');
+      }
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(limit, items.length)}, next));
+  if(errors.length){
+    throw new Error(`${errors.length} 个生图任务失败；第一条：${errors[0].item.id} · ${errors[0].error?.message || errors[0].error}`);
+  }
+}
+async function generateAll(kind){
+  const list = kind==='environment'?project.environment_prompts:kind==='character'?project.character_prompts:kind==='prop'?(project.prop_prompts||[]):kind==='segment_keyframe'?videoSegments():project.storyboard_shots;
+  const pending = list.filter(item => {
+    if(generated[kind][item.id]){
+      log(`跳过已生成：${kind} / ${item.id}`);
+      return false;
+    }
+    return true;
+  });
+  const selectedLimit = getImageConcurrency();
+  const limit = (kind === 'storyboard' || kind === 'keyframe' || kind === 'segment_keyframe') ? 1 : (kind === 'prop' ? Math.min(selectedLimit, 3) : selectedLimit);
+  if(!pending.length){
+    log(`批量生图 ${kind}：没有待生成项目。`,'ok');
+    return;
+  }
+  if(kind === 'prop' && selectedLimit > limit){
+    log(`道具图包含参考图上传，已自动把并发从 ${selectedLimit} 降到 ${limit}，避免 API 连接中断。`);
+  }
+  if((kind === 'storyboard' || kind === 'keyframe' || kind === 'segment_keyframe') && selectedLimit > limit){
+    log(`${kind === 'segment_keyframe' ? '章节关键帧' : kind === 'keyframe' ? '精修分镜' : '故事板'}会上传多张参考图，已自动把并发从 ${selectedLimit} 降到 ${limit}，避免 Gemini 长时间排队或超时。`);
+  }
+  log(`批量生图 ${kind}：${pending.length} 个待生成，并发 ${limit}`);
+  await runConcurrent(pending, limit, async (item, index) => {
+    setRunStatus(`批量生图 ${kind}：${index + 1}/${pending.length} · ${item.id} · 并发 ${limit}`,'busy');
+    await generateImage(kind,item.id);
+  });
+}
+async function generateAllImages(){
+  log('开始批量生图：道具 → 环境 → 人物 → 故事板 → 精修分镜 → 章节关键帧');
+  await generateAll('prop');
+  await generateAll('environment');
+  await generateAll('character');
+  await generateAll('storyboard');
+  await generateAll('keyframe');
+  await generateAll('segment_keyframe');
+  await saveBackend(true);
+  log('全部图片生成流程完成','ok');
+}
+function stripData(dataUrl){ return String(dataUrl||''); }
+async function submitVideo(id){
+  const s = getVideoSegment(id) || getShot(id);
+  const shots = s.shots || [s];
+  const storyboardRefInputs = [];
+  const segmentFrameSource = getVideoSegment(id) ? (generated.segment_keyframe?.[id] || '') : '';
+  if(!segmentFrameSource) throw new Error(`缺少章节干净关键帧：${id}。请先到“章节关键帧”tab生成这一章，再提交视频。`);
+  storyboardRefInputs.push({
+    name: id,
+    label: `章节干净关键帧（视频唯一画面主参考） · ${id}`,
+    data: await imageValueToDataUrl(segmentFrameSource),
+    mime: 'image/jpeg'
+  });
+  const charRefInputs = [];
+  for(const cid of s.character_ids||[]){ if(generated.character[cid]) charRefInputs.push({name:cid, label:`人物参考图 · ${cid}`, data:await imageValueToDataUrl(generated.character[cid]), mime:'image/jpeg'}); }
+  const propRefInputs = [];
+  for(const aid of STORYBOARD_PRODUCT_LOCK_ASSET_IDS){
+    const data = await assetDataURL(aid);
+    if(data) propRefInputs.push({name:aid, label:productLockRole(aid), data, mime:'image/jpeg'});
+  }
+  for(const pid of s.prop_ids||[]){
+    if(pid === 'prop_athena_pendant') continue;
+    if(generated.prop?.[pid]) propRefInputs.push({name:pid, label:`道具参考图（低于真实商品） · ${pid}`, data:await imageValueToDataUrl(generated.prop[pid]), mime:'image/jpeg'});
+  }
+  const usesReferenceImages = true;
+  if(videoProvider.value === 'openai-next-seedance2'){
+    log('openai-next Seedance 2.0 将按火山 Ark 官方格式提交：base 使用 https://api.openai-next.com/seedance，参考图作为 content.image_url.url 传入。','ok');
+  }
+  if(usesReferenceImages && !storyboardRefInputs.length){ throw new Error(`缺少章节干净关键帧：${id}`); }
+  if(usesReferenceImages && !charRefInputs.length && !propRefInputs.length){ throw new Error(`缺少人物图或道具图：${id}`); }
+  const storyboardRefs = await uploadReferencesToTos(storyboardRefInputs, `video_${id}_storyboards`);
+  const storyboardRef = storyboardRefs[0] || null;
+  const charRefs = await uploadReferencesToTos(charRefInputs, `video_${id}_character`);
+  const propRefs = await uploadReferencesToTos(propRefInputs, `video_${id}_prop`);
+  const environmentInputs = [];
+  for(const envId of [...new Set(shots.map(shot=>shot.environment_id).filter(Boolean))]){
+    const data = await imageValueToDataUrl(generated.environment?.[envId] || '');
+    if(data) environmentInputs.push({name:envId, label:`环境参考图 · ${envId}`, data, mime:'image/jpeg'});
+  }
+  const environmentRefs = await uploadReferencesToTos(environmentInputs.slice(0, 2), `video_${id}_environment`);
+  const environmentRef = environmentRefs[0] || null;
+  const characterFallbackUrl = charRefs[0]?.url || propRefs[0]?.url || storyboardRef?.url || '';
+  const firstStoryboardData = storyboardRefInputs[0]?.data || '';
+  const body = {
+    provider:videoProvider.value,
+    storyboardUrl: storyboardRef?.url || '',
+    storyboardRefs:storyboardRefs.map((ref, i)=>({...ref, name: storyboardRefInputs[i]?.name, base64: base64Payload(storyboardRefInputs[i]?.data || '')})),
+    storyboardBase64: base64Payload(firstStoryboardData),
+    storyboardMime:'image/jpeg',
+    characterUrl: characterFallbackUrl,
+    characterBase64: base64Payload(charRefInputs[0]?.data || propRefInputs[0]?.data || firstStoryboardData),
+    characterMime:'image/jpeg',
+    characterRefs:charRefs.map((ref, i)=>({...ref, base64: base64Payload(charRefInputs[i]?.data || '')})),
+    environmentUrl: environmentRef?.url || '',
+    environmentBase64: base64Payload(environmentInputs[0]?.data || ''),
+    environmentMime:'image/jpeg',
+    propRefs:propRefs.map((ref, i)=>({...ref, base64: base64Payload(propRefInputs[i]?.data || '')})),
+    prompt:getVideoSegment(id) ? buildVideoSegmentPrompt(s) : buildVideoPrompt(s),
+    duration:s.duration || 10,
+    ratio:'16:9',
+    resolution:videoResolution.value||'720p',
+    generate_audio:false
+  };
+  log(`提交视频：${id} / ${s.title} / ${videoProvider.value} / ${body.resolution} / ${body.duration}s / TOS URL参考 ${storyboardRefs.length + charRefs.length + propRefs.length + environmentRefs.length} 张`);
+  const resp = await fetch('/api/generate-video', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data = await resp.json();
+  if(!resp.ok || data.error){ log(`视频提交失败 ${id}: ${readableError(data.error||data.detail||resp.status)}`,'bad'); throw new Error(readableError(data.error||data.detail||'视频提交失败')); }
+  generated.video[id] = {task_id:data.task_id, status:data.status||'PENDING', provider:data.provider||videoProvider.value, resolution:data.resolution||videoResolution.value||'720p'};
+  log(`视频任务已提交：${id} / ${data.task_id}`,'ok');
+  persist(); renderVideos(); renderStats(); await saveBackend(true);
+  scheduleVideoPoll(id, 3000);
+}
+async function submitAllVideos(){
+  for(const s of videoSegments()){
+    const v = generated.video[s.id]||{};
+    if(v.task_id) continue;
+    try{ await submitVideo(s.id); await new Promise(r=>setTimeout(r,600)); }
+    catch(e){ log(`跳过/停止：${s.id} ${e.message}`,'bad'); throw e; }
+  }
+  log('全部视频任务已提交，后续可点刷新状态。','ok');
+}
+function scheduleVideoPoll(id, delay=15000){
+  clearTimeout(videoPollTimers[id]);
+  videoPollTimers[id] = setTimeout(()=>pollVideo(id).catch(e=>log(`自动刷新视频状态失败 ${id}: ${readableError(e)}`,'bad')), delay);
+}
+function resumeVideoPolling(){
+  for(const s of videoSegments()){
+    const v = generated.video?.[s.id];
+    if(v?.task_id && isActiveVideoStatus(v.status || 'PENDING')) scheduleVideoPoll(s.id, 1200);
+  }
+}
+async function pollVideo(id, manual=false){
+  const v = generated.video[id]; if(!v || !v.task_id) return;
+  const resp = await fetch(`/api/video-status/${encodeURIComponent(v.task_id)}`);
+  const data = await resp.json();
+  if(!resp.ok || data.error){
+    const msg = readableError(data.error || data.detail || resp.status);
+    generated.video[id] = {...v, status:v.status || 'UNKNOWN', error:msg, detail:data.detail || data};
+    log(`查询失败 ${id}: ${msg}`,'bad');
+    persist(); renderVideos(); renderStats(); scheduleAutoSave();
+    return;
+  }
+  generated.video[id] = {...v, ...data, task_id:v.task_id};
+  log(`视频状态 ${id}: ${data.status||'UNKNOWN'}${data.filename ? ` / 可预览：${data.filename}` : ''}`,(String(data.status).toUpperCase()==='SUCCEEDED')?'ok':'');
+  persist(); renderVideos(); renderStats(); scheduleAutoSave();
+  const st = String(data.status||'').toUpperCase();
+  if(isActiveVideoStatus(st)) scheduleVideoPoll(id, manual ? 8000 : 15000);
+}
+async function pollAllVideos(){ for(const s of videoSegments()) await pollVideo(s.id); }
+async function runSelectedMode(){
+  const mode = runMode.value;
+  if(mode==='prompts'){ await exportPrompts(); return; }
+  if(mode==='images'){ await generateAllImages(); return; }
+  if(mode==='videos'){ await submitAllVideos(); return; }
+  if(mode==='all'){ await generateAllImages(); await submitAllVideos(); }
+}
+async function saveBackend(silent=false){
+  persist();
+  const resp = await fetch('/api/ad/save-state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project:{...project, generated}})});
+  const data = await resp.json();
+  if(resp.ok){
+    if(!silent) log(`已保存到本地项目：${data.project_id}`,'ok');
+  } else {
+    log(`保存失败：${data.error}`,'bad');
+  }
+}
+async function exportPrompts(){
+  persist();
+  const resp = await fetch('/api/ad/export-prompts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});
+  const blob = await resp.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='Athena_90s_prompts.zip'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  log('已导出提示词包','ok');
+}
+async function exportVideos(){
+  persist();
+  const videos = videoSegments().map(seg=>{
+    const v = generated.video?.[seg.id] || {};
+    return {
+      id: seg.id,
+      title: seg.title,
+      duration: seg.duration,
+      shot_ids: seg.shot_ids,
+      status: v.status || '',
+      task_id: v.task_id || '',
+      filename: v.filename || '',
+      video_url: v.video_url || ''
+    };
+  });
+  const ready = videos.filter(v=>v.filename);
+  if(!ready.length) throw new Error('还没有可导出的本地视频文件。请先等视频状态变成“已完成 / 可预览”。');
+  const resp = await fetch('/api/ad/export-videos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project, videos})});
+  const blob = await resp.blob();
+  if(!resp.ok){
+    let msg = `导出失败 HTTP ${resp.status}`;
+    try{ msg = (await blob.text()) || msg; }catch(e){}
+    throw new Error(msg);
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='Athena_chapter_videos.zip'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  log(`已导出视频包：${ready.length}/${videos.length} 个本地视频`,'ok');
+}
+function renderPromptPack(){
+  const links = document.getElementById('promptPackLinks');
+  const buttons = document.getElementById('promptPackPreviewButtons');
+  if(!links || !buttons) return;
+  links.innerHTML = PROMPT_PACK_FILES.map(f=>`<a class="btn small ${f.download?'primary':''}" href="${f.path}" ${f.download?'download':''} target="_blank">${f.download?'下载':'打开'} ${f.label}</a>`).join('');
+  buttons.innerHTML = PROMPT_PACK_FILES.filter(f=>f.preview).map(f=>`<button class="btn small" onclick="loadPromptPackFile('${f.path.replace(/'/g,"\\'")}', '${f.label.replace(/'/g,"\\'")}')">预览 ${f.label}</button>`).join('');
+  loadPromptPackFile('/prompt-pack/builtin/01_all_prompts.md', '总提示词 Markdown').catch(()=>{});
+}
+async function loadPromptPackFile(path,label){
+  const box = document.getElementById('promptPackPreview');
+  if(!box) return;
+  box.value = `正在加载：${label} ...`;
+  const resp = await fetch(path);
+  if(!resp.ok){ box.value = `加载失败：${resp.status} ${resp.statusText}`; return; }
+  const text = await resp.text();
+  box.value = text;
+  log(`已载入内置提示词包文件：${label}`,'ok');
+}
+async function copyPromptPackPreview(){
+  const box = document.getElementById('promptPackPreview');
+  await navigator.clipboard.writeText(box?.value||'');
+  log('已复制当前提示词包预览','ok');
+}
+function downloadJSON(){
+  const blob = new Blob([JSON.stringify({project,generated},null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='athena_90s_ad_project_state.json'; a.click(); URL.revokeObjectURL(url);
+}
+init().then(()=>renderPromptPack()).catch(e=>{document.body.innerHTML='<pre style="color:#fff;padding:40px">加载失败：'+e.message+'</pre>';});
+</script>
+</body>
+</html>

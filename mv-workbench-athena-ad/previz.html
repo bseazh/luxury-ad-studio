@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Previz 镜头预演</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: #1a1a1f; color: #e8e8ea; overflow: hidden; }
+  #app { display: flex; height: 100vh; }
+  #stage { flex: 1; position: relative; }
+  #canvas-wrap { width: 100%; height: 100%; }
+  canvas { display: block; }
+  #panel { width: 320px; background: #232329; border-left: 1px solid #34343c; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+  .group { display: flex; flex-direction: column; gap: 8px; }
+  .group h3 { font-size: 13px; color: #9a9aa5; font-weight: 600; letter-spacing: .5px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { background: #34343c; color: #e8e8ea; border: 1px solid #44444e; border-radius: 6px; padding: 7px 12px; font-size: 13px; cursor: pointer; transition: .15s; }
+  button:hover { background: #3e3e48; }
+  button.active { background: #4a7dff; border-color: #4a7dff; color: #fff; }
+  button.primary { background: #4a7dff; border-color: #4a7dff; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #5a8aff; }
+  button.danger { background: #d9433f; border-color: #d9433f; color: #fff; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  textarea { width: 100%; background: #1a1a1f; color: #e8e8ea; border: 1px solid #44444e; border-radius: 6px; padding: 8px; font-size: 13px; resize: vertical; min-height: 64px; font-family: inherit; }
+  input[type=range] { width: 100%; }
+  .row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .row label { color: #9a9aa5; min-width: 56px; }
+  .hint { font-size: 11px; color: #6a6a75; line-height: 1.5; }
+  #status { font-size: 12px; color: #8a8a95; min-height: 16px; white-space: pre-wrap; }
+  #rec-badge { position: absolute; top: 14px; left: 14px; background: #d9433f; color: #fff; padding: 4px 10px; border-radius: 14px; font-size: 12px; font-weight: 600; display: none; align-items: center; gap: 6px; }
+  #rec-badge.on { display: flex; }
+  .dot { width: 8px; height: 8px; background: #fff; border-radius: 50%; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .divider { height: 1px; background: #34343c; }
+  #toolbar { position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; }
+  select { background: #1a1a1f; color: #e8e8ea; border: 1px solid #44444e; border-radius: 6px; padding: 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="canvas-wrap"></div>
+    <div id="rec-badge"><span class="dot"></span>REC <span id="rec-time">0.0s</span></div>
+    <div id="toolbar">
+      <button id="btn-reset-cam">复位视角</button>
+      <button id="btn-add-actor">+ 演员</button>
+    </div>
+  </div>
+  <div id="panel">
+    <div class="btn-row" id="tab-row" style="margin-bottom:4px;">
+      <button class="active" data-tab="design">设计</button>
+      <button data-tab="pulldown">拉片</button>
+    </div>
+    <div id="design-panel">
+    <div class="group">
+      <h3>AGENT · 大白话指挥</h3>
+      <textarea id="agent-text" placeholder="例如：两个人站中间面对面，镜头从远处慢慢推近到特写，录 15 秒"></textarea>
+      <button class="primary" id="btn-agent">解析并布置场景</button>
+      <div class="hint">用日常语言描述站位和镜头，自动配置轨道与演员。</div>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <h3>镜头运动</h3>
+      <div class="btn-row" id="move-row">
+        <button data-move="push">推 推进</button>
+        <button data-move="pull">拉 后退</button>
+        <button data-move="pan">摇 转头</button>
+        <button data-move="truck">移 横移</button>
+        <button data-move="orbit">环绕</button>
+      </div>
+    </div>
+    <div class="group">
+      <h3>景别</h3>
+      <div class="btn-row" id="shot-row">
+        <button data-shot="close">近景</button>
+        <button data-shot="medium">中景</button>
+        <button data-shot="wide">远景</button>
+      </div>
+    </div>
+    <div class="group">
+      <div class="row"><label>速度</label><input type="range" id="speed" min="0" max="1" step="0.05" value="0.5" /></div>
+      <div class="row"><label>时长</label><input type="range" id="duration" min="5" max="20" step="1" value="15" /><span id="dur-val">15s</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <h3>录制导出</h3>
+      <div class="btn-row">
+        <button class="primary" id="btn-preview">预览运镜</button>
+        <button class="danger" id="btn-record">开始录制</button>
+      </div>
+      <button id="btn-download" disabled>下载 previz.webm</button>
+      <div class="hint">录制相机视图为 webm，作为运镜参考喂给视频模型。</div>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <h3>送入 SeedDance 2</h3>
+      <div class="row"><label>参考图</label><input type="file" id="char-img" accept="image/*" /></div>
+      <textarea id="render-prompt" placeholder="最终视频的画面描述（角色、场景、风格）"></textarea>
+      <button class="primary" id="btn-render" disabled>提交生成</button>
+    </div>
+    <div class="divider"></div>
+    <div id="status"></div>
+  </div>
+  <div id="pulldown-panel" style="display:none;">
+    <div class="group">
+      <h3>拉片 · 视频反推镜头</h3>
+      <div class="row"><label>视频</label><input type="file" id="pd-video" accept="video/*" /></div>
+      <button class="primary" id="btn-analyze">上传并拉片</button>
+      <button id="btn-demo">▶ 加载示例(王心凌·水仙,免上传)</button>
+      <div class="hint">本地视频上传给 Gemini 理解，反推出分段镜头 + 纸片人走位，自动回填到场景。每段 ≤15 秒。</div>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <h3>时间线段落</h3>
+      <div id="pd-summary" class="hint"></div>
+      <div id="pd-segments" class="btn-row"></div>
+    </div>
+    <div class="group">
+      <button class="primary" id="btn-play-timeline" disabled>播放整条时间线</button>
+      <div class="hint">相机走轨道，纸片人按关键帧走位/转向/触发动作。</div>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <h3>档2 · 骨架(手脚真动)</h3>
+      <div class="hint">用上方选好的视频，在浏览器里逐帧提取人体骨架(MediaPipe，单人)，纸片人手脚跟着原视频摆。</div>
+      <button id="btn-extract-pose">提取骨架</button>
+      <button id="btn-pose-demo">▶ 加载骨架示例(副歌主唱,免上传)</button>
+      <button id="btn-play-pose" disabled>播放骨架动作</button>
+      <button class="primary" id="btn-play-combo" disabled>★ 合体播放(主唱骨架+Gemini走位+伴舞纸片人)</button>
+      <div id="pose-status" class="hint"></div>
+    </div>
+    <div class="divider"></div>
+    <div id="pd-status" class="hint"></div>
+  </div>
+</div>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="previz_demo.js"></script>
+<script src="previz_pose_demo.js"></script>
+<script>
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101014);
+
+const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+const DEFAULT_CAM = { pos: [0, 1.6, 6], look: [0, 1, 0] };
+camera.position.set(...DEFAULT_CAM.pos);
+camera.lookAt(...DEFAULT_CAM.look);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+const dir = new THREE.DirectionalLight(0xffffff, 0.6);
+dir.position.set(3, 8, 5);
+scene.add(dir);
+
+// 固定场景：地面网格 + 中心标记
+const grid = new THREE.GridHelper(20, 20, 0x4a7dff, 0x2a2a32);
+scene.add(grid);
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(20, 20),
+  new THREE.MeshBasicMaterial({ color: 0x16161c, transparent: true, opacity: 0.6 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.01;
+scene.add(floor);
+
+window.addEventListener('resize', () => {
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+
+// ---------- SVG 纸片人 ----------
+const ACTOR_COLORS = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a78bfa', '#fb923c'];
+const actors = [];
+
+function makeActorTexture(color, label) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="512" viewBox="0 0 256 512">
+    <g fill="${color}">
+      <circle cx="128" cy="80" r="52"/>
+      <rect x="78" y="140" width="100" height="200" rx="36"/>
+      <rect x="92" y="330" width="28" height="150" rx="14"/>
+      <rect x="136" y="330" width="28" height="150" rx="14"/>
+    </g>
+    <circle cx="110" cy="74" r="9" fill="#16161c"/>
+    <circle cx="146" cy="74" r="9" fill="#16161c"/>
+    <text x="128" y="250" font-size="64" fill="#16161c" text-anchor="middle" font-family="sans-serif" font-weight="bold">${label}</text>
+  </svg>`;
+  const tex = new THREE.TextureLoader().load('data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg))));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function addActor(id, x = 0, z = 0, facing = 0) {
+  const color = ACTOR_COLORS[(id - 1) % ACTOR_COLORS.length];
+  const tex = makeActorTexture(color, String(id));
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, alphaTest: 0.3 });
+  const sprite = new THREE.Mesh(new THREE.PlaneGeometry(1, 2), mat);
+  sprite.position.set(x, 1, z);
+
+  // 朝向指示箭头（贴地）
+  const arrow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.18, 0.5, 4),
+    new THREE.MeshBasicMaterial({ color })
+  );
+  arrow.rotation.x = Math.PI / 2;
+  arrow.position.set(x, 0.05, z);
+
+  const group = new THREE.Group();
+  group.add(sprite);
+  group.add(arrow);
+  group.userData = { id, sprite, arrow, facing };
+  setActorFacing(group, facing);
+  scene.add(group);
+  actors.push(group);
+  return group;
+}
+
+function setActorFacing(group, deg) {
+  group.userData.facing = deg;
+  const rad = deg * Math.PI / 180;
+  // facing: 0=朝向相机(前), 用箭头方向表示
+  group.userData.arrow.position.x = group.position.x + Math.sin(rad) * 0.6;
+  group.userData.arrow.position.z = group.position.z + Math.cos(rad) * 0.6;
+  group.userData.arrow.rotation.z = -rad;
+}
+
+function clearActors() {
+  actors.forEach(a => scene.remove(a));
+  actors.length = 0;
+}
+
+addActor(1, 0, 0, 0);
+
+// ---------- 关节骨架 rig (档2: MediaPipe 驱动) ----------
+// MediaPipe Pose 33 landmark 索引
+const LM = {
+  nose:0, lShoulder:11, rShoulder:12, lElbow:13, rElbow:14,
+  lWrist:15, rWrist:16, lIndex:19, rIndex:20,
+  lHip:23, rHip:24, lKnee:25, rKnee:26,
+  lAnkle:27, rAnkle:28, lHeel:29, rHeel:30, lFoot:31, rFoot:32,
+};
+// 骨节连线（成对的 landmark 索引）—— 补全手/脚/脊柱，让四肢标清
+const BONES = [
+  [LM.lShoulder, LM.rShoulder],                              // 肩带
+  [LM.lShoulder, LM.lElbow], [LM.lElbow, LM.lWrist], [LM.lWrist, LM.lIndex],   // 左臂+手
+  [LM.rShoulder, LM.rElbow], [LM.rElbow, LM.rWrist], [LM.rWrist, LM.rIndex],   // 右臂+手
+  [LM.lShoulder, LM.lHip], [LM.rShoulder, LM.rHip], [LM.lHip, LM.rHip],        // 躯干
+  [LM.lHip, LM.lKnee], [LM.lKnee, LM.lAnkle], [LM.lAnkle, LM.lHeel], [LM.lHeel, LM.lFoot], // 左腿+脚
+  [LM.rHip, LM.rKnee], [LM.rKnee, LM.rAnkle], [LM.rAnkle, LM.rHeel], [LM.rHeel, LM.rFoot], // 右腿+脚
+];
+// 需要画关节球的 landmark
+const JOINTS = [LM.lShoulder, LM.rShoulder, LM.lElbow, LM.rElbow, LM.lWrist, LM.rWrist,
+  LM.lHip, LM.rHip, LM.lKnee, LM.rKnee, LM.lAnkle, LM.rAnkle];
+
+let skeleton = null;  // { group, bones[], joints[], head }
+let skeletonMode = false;  // 合体模式：id1 主唱用骨架，其余用纸片人
+
+// 圆柱骨头：默认沿 +Y、高度1、半径固定；每帧重定位+定向+拉伸到两关节之间
+const _BONE_UP = new THREE.Vector3(0, 1, 0);
+function buildSkeleton(color = 0x4a7dff) {
+  if (skeleton) { scene.remove(skeleton.group); skeleton = null; }
+  const group = new THREE.Group();
+  const boneMat = new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1 });
+  const jointMat = new THREE.MeshStandardMaterial({ color: 0xffe66d, roughness: 0.4 });
+  const bones = BONES.map(() => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 10), boneMat);
+    m.frustumCulled = false;
+    group.add(m);
+    return m;
+  });
+  const joints = JOINTS.map(() => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), jointMat);
+    m.frustumCulled = false;
+    group.add(m);
+    return m;
+  });
+  // 头：大球
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), boneMat);
+  head.frustumCulled = false;
+  group.add(head);
+  group.visible = false;
+  scene.add(group);
+  skeleton = { group, bones, joints, head };
+  return skeleton;
+}
+
+// 把一帧 landmarks(归一化 x:0~1 右正, y:0~1 下正, z 深度) 映射到场景坐标并更新骨架
+// opts: {x, z, facing} —— 把骨架整体放到 Gemini 给的站位/朝向(合体走位)
+function updateSkeleton(landmarks, opts) {
+  if (!skeleton || !landmarks || landmarks.length < 33) return;
+  const SCALE_X = 2.4, SCALE_Y = 2.4, BASE_Y = 0.1;
+  const hipX = (landmarks[LM.lHip].x + landmarks[LM.rHip].x) / 2;
+  const off = opts || { x: 0, z: 0, facing: 0 };
+  const rad = (off.facing || 0) * Math.PI / 180;
+  const cos = Math.cos(rad), sin = Math.sin(rad);
+  const toScene = (p) => {
+    let lx = (p.x - hipX) * SCALE_X;
+    let ly = (1 - p.y) * SCALE_Y + BASE_Y;
+    let lz = (p.z || 0) * -SCALE_X;
+    const rx = lx * cos + lz * sin;
+    const rz = -lx * sin + lz * cos;
+    return new THREE.Vector3(rx + (off.x || 0), ly, rz + (off.z || 0));
+  };
+  const pts = landmarks.map(toScene);
+  // 骨头：圆柱在两关节间定位/定向/拉伸
+  const dir = new THREE.Vector3(), mid = new THREE.Vector3(), q = new THREE.Quaternion();
+  skeleton.bones.forEach((m, i) => {
+    const [a, b] = BONES[i];
+    dir.subVectors(pts[b], pts[a]);
+    const len = dir.length() || 0.0001;
+    mid.addVectors(pts[a], pts[b]).multiplyScalar(0.5);
+    m.position.copy(mid);
+    q.setFromUnitVectors(_BONE_UP, dir.clone().normalize());
+    m.quaternion.copy(q);
+    m.scale.set(1, len, 1);
+  });
+  // 关节球
+  skeleton.joints.forEach((m, i) => m.position.copy(pts[JOINTS[i]]));
+  // 头：放在鼻子上方一点
+  skeleton.head.position.copy(pts[LM.nose]);
+}
+
+// ---------- 鼠标交互：拖动演员 / 旋转视角 ----------
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+let dragging = null;
+let orbitView = { active: false, theta: 0, phi: 0, radius: 6, lastX: 0, lastY: 0 };
+
+function pointer(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  pointer(e);
+  raycaster.setFromCamera(mouse, camera);
+  const sprites = actors.map(a => a.userData.sprite);
+  const hit = raycaster.intersectObjects(sprites, false)[0];
+  if (hit) {
+    dragging = actors.find(a => a.userData.sprite === hit.object);
+  } else if (e.shiftKey) {
+    // shift+拖动：旋转选中演员朝向
+    const s = raycaster.intersectObjects(sprites, false)[0];
+    if (s) dragging = { rotate: actors.find(a => a.userData.sprite === s.object) };
+  } else {
+    orbitView.active = true;
+    orbitView.lastX = e.clientX;
+    orbitView.lastY = e.clientY;
+  }
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (dragging && dragging.position) {
+    pointer(e);
+    raycaster.setFromCamera(mouse, camera);
+    const pt = new THREE.Vector3();
+    raycaster.ray.intersectPlane(groundPlane, pt);
+    if (pt) {
+      dragging.position.x = Math.max(-3, Math.min(3, pt.x));
+      dragging.position.z = Math.max(-3, Math.min(3, pt.z));
+      setActorFacing(dragging, dragging.userData.facing);
+    }
+  } else if (orbitView.active) {
+    const dx = e.clientX - orbitView.lastX;
+    const dy = e.clientY - orbitView.lastY;
+    orbitView.theta -= dx * 0.005;
+    orbitView.phi = Math.max(-0.5, Math.min(1.2, orbitView.phi - dy * 0.005));
+    orbitView.lastX = e.clientX;
+    orbitView.lastY = e.clientY;
+    applyOrbitView();
+  }
+});
+
+window.addEventListener('pointerup', () => { dragging = null; orbitView.active = false; });
+
+function applyOrbitView() {
+  const r = orbitView.radius;
+  camera.position.x = Math.sin(orbitView.theta) * Math.cos(orbitView.phi) * r;
+  camera.position.z = Math.cos(orbitView.theta) * Math.cos(orbitView.phi) * r;
+  camera.position.y = 1.6 + Math.sin(orbitView.phi) * r;
+  camera.lookAt(0, 1, 0);
+}
+
+// ---------- 镜头语言：运动 + 景别 ----------
+const camState = { move: 'push', shot: 'medium', speed: 0.5, duration: 15 };
+
+// 景别 → 起始机位距离（米）
+const SHOT_DIST = { close: 2.2, medium: 4.5, wide: 8 };
+
+// 给定运动类型和归一化进度 t(0~1)，返回相机 {pos,look}
+function cameraAtProgress(move, shot, t) {
+  const d = SHOT_DIST[shot] || 4.5;
+  const target = new THREE.Vector3(0, 1, 0);
+  let pos = new THREE.Vector3(0, 1.6, d);
+  let look = target.clone();
+  switch (move) {
+    case 'push': // 推进：距离从 d 缩到约 40%
+      pos.set(0, 1.6, d - (d * 0.6) * t);
+      break;
+    case 'pull': // 后退：从 40% 拉回 d
+      pos.set(0, 1.6, d * 0.4 + (d * 0.6) * t);
+      break;
+    case 'pan': { // 摇头：机位不动，视线左右扫
+      pos.set(0, 1.6, d);
+      const a = (t - 0.5) * Math.PI * 0.5;
+      look.set(Math.sin(a) * 4, 1, target.z - Math.cos(a) * 4);
+      break;
+    }
+    case 'truck': // 横移：机位左右平移，视线跟随
+      pos.set((t - 0.5) * d * 1.2, 1.6, d * 0.8);
+      look.set((t - 0.5) * d * 1.2, 1, 0);
+      break;
+    case 'orbit': { // 环绕：绕中心转 180°
+      const a = Math.PI * t;
+      pos.set(Math.sin(a) * d, 1.6, Math.cos(a) * d);
+      break;
+    }
+  }
+  return { pos, look };
+}
+
+function applyCamPreview(t) {
+  const { pos, look } = cameraAtProgress(camState.move, camState.shot, t);
+  camera.position.copy(pos);
+  camera.lookAt(look);
+}
+
+// 演员始终面向相机（billboard）
+function billboard() {
+  actors.forEach(a => {
+    a.userData.sprite.quaternion.copy(camera.quaternion);
+  });
+}
+
+let previewing = null;
+function playPreview(onDone) {
+  const dur = camState.duration * 1000;
+  const start = performance.now();
+  previewing = (now) => {
+    let t = (now - start) / dur;
+    if (t >= 1) { t = 1; previewing = null; if (onDone) onDone(); }
+    applyCamPreview(t);
+  };
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (previewing) previewing(now);
+  billboard();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+// ---------- UI 绑定 ----------
+const $ = id => document.getElementById(id);
+const statusEl = $('status');
+function setStatus(msg) { statusEl.textContent = msg; }
+
+function syncMoveButtons() {
+  document.querySelectorAll('#move-row button').forEach(b =>
+    b.classList.toggle('active', b.dataset.move === camState.move));
+  document.querySelectorAll('#shot-row button').forEach(b =>
+    b.classList.toggle('active', b.dataset.shot === camState.shot));
+}
+
+document.querySelectorAll('#move-row button').forEach(b =>
+  b.onclick = () => { camState.move = b.dataset.move; syncMoveButtons(); applyCamPreview(0); });
+document.querySelectorAll('#shot-row button').forEach(b =>
+  b.onclick = () => { camState.shot = b.dataset.shot; syncMoveButtons(); applyCamPreview(0); });
+
+$('speed').oninput = e => camState.speed = parseFloat(e.target.value);
+$('duration').oninput = e => { camState.duration = parseInt(e.target.value); $('dur-val').textContent = e.target.value + 's'; };
+
+$('btn-reset-cam').onclick = () => {
+  orbitView.theta = 0; orbitView.phi = 0;
+  camera.position.set(...DEFAULT_CAM.pos);
+  camera.lookAt(...DEFAULT_CAM.look);
+};
+$('btn-add-actor').onclick = () => {
+  const id = actors.length + 1;
+  addActor(id, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2, 0);
+};
+
+$('btn-preview').onclick = () => { setStatus('预览运镜…'); playPreview(() => setStatus('预览结束')); };
+
+syncMoveButtons();
+applyCamPreview(0);
+
+// ---------- 录制导出 ----------
+let recordedBlob = null;
+
+function pickMime() {
+  const cands = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  return cands.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+}
+
+$('btn-record').onclick = () => {
+  const stream = renderer.domElement.captureStream(30);
+  const rec = new MediaRecorder(stream, { mimeType: pickMime(), videoBitsPerSecond: 8_000_000 });
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    recordedBlob = new Blob(chunks, { type: 'video/webm' });
+    $('btn-download').disabled = false;
+    $('btn-render').disabled = false;
+    $('rec-badge').classList.remove('on');
+    setStatus(`录制完成：${(recordedBlob.size / 1024 / 1024).toFixed(1)} MB，时长 ${camState.duration}s`);
+  };
+
+  const badge = $('rec-badge');
+  badge.classList.add('on');
+  const t0 = performance.now();
+  const tick = setInterval(() => {
+    $('rec-time').textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's';
+  }, 100);
+
+  rec.start();
+  playPreview(() => {
+    clearInterval(tick);
+    setTimeout(() => rec.stop(), 100);
+  });
+  setStatus('录制中…相机正在运镜');
+};
+
+$('btn-download').onclick = () => {
+  if (!recordedBlob) return;
+  const url = URL.createObjectURL(recordedBlob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'previz.webm'; a.click();
+  URL.revokeObjectURL(url);
+};
+
+// ---------- Agent：大白话 → 后端 → 回填场景 ----------
+function applyPlan(plan) {
+  if (plan.camera) {
+    if (plan.camera.move) camState.move = plan.camera.move;
+    if (plan.camera.shot) camState.shot = plan.camera.shot;
+    if (typeof plan.camera.speed === 'number') {
+      camState.speed = plan.camera.speed;
+      $('speed').value = plan.camera.speed;
+    }
+  }
+  if (plan.duration) {
+    camState.duration = plan.duration;
+    $('duration').value = plan.duration;
+    $('dur-val').textContent = plan.duration + 's';
+  }
+  if (Array.isArray(plan.actors) && plan.actors.length) {
+    clearActors();
+    plan.actors.forEach(a => addActor(a.id || actors.length + 1, a.x || 0, a.z || 0, a.facing || 0));
+  }
+  syncMoveButtons();
+  applyCamPreview(0);
+}
+
+$('btn-agent').onclick = async () => {
+  const text = $('agent-text').value.trim();
+  if (!text) { setStatus('请先输入描述'); return; }
+  setStatus('Agent 解析中…');
+  try {
+    const r = await fetch('/api/previz/plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    const data = await r.json();
+    if (!data.ok) { setStatus('解析失败：' + (data.error || '未知')); return; }
+    applyPlan(data.plan);
+    setStatus('已布置：' + (data.plan.note || `${data.plan.camera.move}/${data.plan.camera.shot}, ${data.plan.actors.length}人`));
+  } catch (e) {
+    setStatus('请求出错：' + e.message);
+  }
+};
+
+// ---------- 提交 SeedDance 2 ----------
+function fileToB64(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result.split(',')[1]);
+    fr.onerror = rej;
+    fr.readAsDataURL(file);
+  });
+}
+
+$('btn-render').onclick = async () => {
+  if (!recordedBlob) { setStatus('请先录制 previz 视频'); return; }
+  setStatus('上传并提交中…');
+  const fd = new FormData();
+  fd.append('video', recordedBlob, 'previz.webm');
+  fd.append('prompt', $('render-prompt').value.trim());
+  const imgFile = $('char-img').files[0];
+  if (imgFile) {
+    fd.append('image_b64', await fileToB64(imgFile));
+    fd.append('image_mime', imgFile.type || 'image/jpeg');
+  }
+  try {
+    const r = await fetch('/api/previz/render', { method: 'POST', body: fd });
+    const data = await r.json();
+    if (!data.ok) { setStatus('提交失败：' + (data.error || '未知')); return; }
+    setStatus('已提交，任务 ' + data.taskId + '，轮询中…');
+    pollRender(data.taskId);
+  } catch (e) {
+    setStatus('请求出错：' + e.message);
+  }
+};
+
+async function pollRender(taskId) {
+  try {
+    const r = await fetch('/api/previz/render/' + taskId);
+    const data = await r.json();
+    if (!data.ok) { setStatus('查询失败：' + data.error); return; }
+    if (data.status === 'SUCCEEDED') {
+      setStatus('完成！视频：' + data.videoUrl);
+      window.open(data.videoUrl, '_blank');
+      return;
+    }
+    if (data.status === 'FAILED' || data.status === 'CANCELED') {
+      setStatus('生成失败：' + (data.error || data.status));
+      return;
+    }
+    setStatus(`生成中… ${data.status} ${data.progress != null ? Math.round(data.progress * 100) + '%' : ''}`);
+    setTimeout(() => pollRender(taskId), 10000);
+  } catch (e) {
+    setStatus('轮询出错：' + e.message);
+  }
+}
+
+// ---------- 页签切换 ----------
+document.querySelectorAll('#tab-row button').forEach(b =>
+  b.onclick = () => {
+    document.querySelectorAll('#tab-row button').forEach(x => x.classList.toggle('active', x === b));
+    const isDesign = b.dataset.tab === 'design';
+    $('design-panel').style.display = isDesign ? '' : 'none';
+    $('pulldown-panel').style.display = isDesign ? 'none' : '';
+  });
+
+// ---------- 拉片：上传视频 → Gemini → 时间线 ----------
+let timeline = null;
+
+$('btn-analyze').onclick = async () => {
+  const f = $('pd-video').files[0];
+  if (!f) { setPd('请先选择本地视频'); return; }
+  setPd('上传并拉片中…(视频较大可能要 1-3 分钟)');
+  $('btn-analyze').disabled = true;
+  const fd = new FormData();
+  fd.append('video', f, f.name);
+  try {
+    const r = await fetch('/api/previz/analyze', { method: 'POST', body: fd });
+    const data = await r.json();
+    if (!data.ok) { setPd('拉片失败：' + (data.error || '未知')); return; }
+    timeline = data.timeline;
+    renderTimeline(timeline);
+    $('btn-play-timeline').disabled = false;
+    setPd('拉片完成：共 ' + timeline.segments.length + ' 段');
+  } catch (e) {
+    setPd('请求出错：' + e.message);
+  } finally {
+    $('btn-analyze').disabled = false;
+  }
+};
+
+function setPd(msg) { $('pd-status').textContent = msg; }
+
+$('btn-demo').onclick = () => {
+  if (!window.PREVIZ_DEMO_TIMELINE) { setPd('示例数据未加载'); return; }
+  timeline = window.PREVIZ_DEMO_TIMELINE;
+  renderTimeline(timeline);
+  $('btn-play-timeline').disabled = false;
+  loadSegmentToScene(timeline.segments[0]);
+  setPd('已加载示例（王心凌·水仙 20s，1主+4伴舞）。点"播放整条时间线"看运动。');
+  playWholeTimeline();
+};
+
+function renderTimeline(tl) {
+  $('pd-summary').textContent = tl.summary || '';
+  const box = $('pd-segments');
+  box.innerHTML = '';
+  tl.segments.forEach((seg, i) => {
+    const btn = document.createElement('button');
+    const mv = { push:'推', pull:'拉', pan:'摇', truck:'移', orbit:'环绕', static:'固定' }[seg.camera.move] || seg.camera.move;
+    const sh = { close:'近', medium:'中', wide:'远' }[seg.camera.shot] || '';
+    btn.textContent = `#${i+1} ${seg.duration}s ${mv}/${sh}景 ${seg.actors.length}人`;
+    btn.onclick = () => { loadSegmentToScene(seg); playTimelineSegment(seg, () => setPd('段落 #'+(i+1)+' 播放结束')); };
+    box.appendChild(btn);
+  });
+}
+
+// PREVIZ_TIMELINE_ENGINE
+// 把一个 segment 的演员初始位置摆进场景
+function loadSegmentToScene(seg) {
+  clearActors();
+  seg.actors.forEach(a => {
+    const k0 = a.keyframes[0];
+    addActor(a.id, k0.x, k0.z, k0.facing);
+  });
+}
+
+// 角度插值（走最短弧）
+function lerpAngle(a, b, t) {
+  let d = ((b - a + 540) % 360) - 180;
+  return a + d * t;
+}
+
+// 在某个相对时刻 t 求某演员的插值状态
+function actorStateAt(kfs, t) {
+  if (t <= kfs[0].t) return kfs[0];
+  if (t >= kfs[kfs.length - 1].t) return kfs[kfs.length - 1];
+  for (let i = 0; i < kfs.length - 1; i++) {
+    const a = kfs[i], b = kfs[i + 1];
+    if (t >= a.t && t <= b.t) {
+      const f = (b.t - a.t) === 0 ? 0 : (t - a.t) / (b.t - a.t);
+      return {
+        x: a.x + (b.x - a.x) * f,
+        z: a.z + (b.z - a.z) * f,
+        facing: lerpAngle(a.facing, b.facing, f),
+        action: f < 0.5 ? a.action : b.action,
+      };
+    }
+  }
+  return kfs[kfs.length - 1];
+}
+
+// 预设动作 → 一个简单的竖直/缩放摆动，给纸片人一点"动作感"
+function applyActionPose(group, action, phase) {
+  const sp = group.userData.sprite;
+  sp.scale.set(1, 1, 1);
+  sp.position.y = 1;
+  const sw = Math.sin(phase * Math.PI * 2);
+  switch (action) {
+    case 'walk': sp.position.y = 1 + Math.abs(sw) * 0.06; break;
+    case 'wave': case 'raise': sp.rotation.z = sw * 0.12; break;
+    case 'jump': sp.position.y = 1 + Math.max(0, sw) * 0.4; break;
+    case 'crouch': sp.scale.set(1, 0.7, 1); sp.position.y = 0.85; break;
+    case 'sit': sp.scale.set(1, 0.6, 1); sp.position.y = 0.8; break;
+    case 'lean': sp.rotation.z = 0.18; break;
+    default: sp.rotation.z = 0;
+  }
+}
+
+// 播放单段：相机走预设轨道 + 演员按关键帧插值
+function playTimelineSegment(seg, onDone) {
+  const dur = (seg.duration || 5) * 1000;
+  const start = performance.now();
+  const move = seg.camera.move === 'static' ? 'pull' : seg.camera.move;
+  previewing = (now) => {
+    let t = (now - start) / dur;
+    if (t >= 1) { t = 1; previewing = null; }
+    // 相机
+    if (seg.camera.move === 'static') {
+      const d = SHOT_DIST[seg.camera.shot] || 4.5;
+      camera.position.set(0, 1.6, d); camera.lookAt(0, 1, 0);
+    } else {
+      applyCamPreview(t);
+    }
+    // 演员
+    const relT = t * (seg.duration || 5);
+    seg.actors.forEach((a, idx) => {
+      const g = actors[idx];
+      if (!g) return;
+      const st = actorStateAt(a.keyframes, relT);
+      // id1 主唱用骨架(走位用 Gemini, 手脚用对齐的副歌动作); 其余用纸片人
+      if (a.id === 1 && skeletonMode && skeleton && poseFrames) {
+        g.visible = false;
+        const segStart = seg.start || 0;
+        const fr = nearestPoseFrame(segStart + relT);
+        if (fr) updateSkeleton(fr.landmarks, { x: st.x, z: st.z, facing: st.facing });
+      } else {
+        g.visible = true;
+        g.position.x = st.x; g.position.z = st.z;
+        setActorFacing(g, st.facing);
+        applyActionPose(g, st.action, relT);
+      }
+    });
+    if (t >= 1 && onDone) onDone();
+  };
+}
+
+// 顺序播放整条时间线
+function playWholeTimeline() {
+  if (!timeline || !timeline.segments.length) return;
+  let i = 0;
+  const next = () => {
+    if (i >= timeline.segments.length) { setPd('整条时间线播放结束'); return; }
+    const seg = timeline.segments[i];
+    setPd(`播放段 #${i + 1}/${timeline.segments.length}…`);
+    camState.move = seg.camera.move === 'static' ? camState.move : seg.camera.move;
+    camState.shot = seg.camera.shot;
+    loadSegmentToScene(seg);
+    playTimelineSegment(seg, () => { i++; next(); });
+  };
+  next();
+}
+
+$('btn-play-timeline').onclick = playWholeTimeline;
+
+// ---------- 档2: MediaPipe 骨架提取 ----------
+let poseFrames = null;   // [{t, landmarks:[{x,y,z}]}]
+let poseLandmarker = null;
+
+function setPose(msg) { $('pose-status').textContent = msg; }
+
+async function ensureLandmarker() {
+  if (poseLandmarker) return poseLandmarker;
+  setPose('加载 MediaPipe 模型中…');
+  const vision = await import('/vendor/mediapipe/vision_bundle.mjs');
+  const fileset = await vision.FilesetResolver.forVisionTasks('/vendor/mediapipe/wasm');
+  poseLandmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: '/vendor/mediapipe/pose_landmarker_full.task' },
+    runningMode: 'VIDEO',
+    numPoses: 1,
+  });
+  return poseLandmarker;
+}
+
+$('btn-extract-pose').onclick = async () => {
+  const f = $('pd-video').files[0];
+  if (!f) { setPose('请先在上方选择本地视频'); return; }
+  $('btn-extract-pose').disabled = true;
+  try {
+    const lm = await ensureLandmarker();
+    const video = document.createElement('video');
+    video.src = URL.createObjectURL(f);
+    video.muted = true;
+    await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
+    const dur = Math.min(video.duration, 20); // 先只提取前 20 秒
+    const fps = 12;
+    const frames = [];
+    setPose(`提取中… 0/${Math.floor(dur * fps)} 帧`);
+    for (let i = 0; i < dur * fps; i++) {
+      const t = i / fps;
+      await seekTo(video, t);
+      const res = lm.detectForVideo(video, performance.now());
+      if (res.landmarks && res.landmarks.length) {
+        frames.push({ t, landmarks: res.landmarks[0].map(p => ({ x: p.x, y: p.y, z: p.z })) });
+      }
+      if (i % 6 === 0) setPose(`提取中… ${i}/${Math.floor(dur * fps)} 帧`);
+    }
+    URL.revokeObjectURL(video.src);
+    poseFrames = frames;
+    $('btn-play-pose').disabled = frames.length === 0;
+    $('btn-play-combo').disabled = frames.length === 0;
+    setPose(`骨架提取完成：${frames.length} 帧（${dur.toFixed(1)}s @ ${fps}fps）。点"播放骨架动作"。`);
+  } catch (e) {
+    setPose('提取失败：' + e.message);
+  } finally {
+    $('btn-extract-pose').disabled = false;
+  }
+};
+
+function seekTo(video, t) {
+  return new Promise((res) => {
+    const on = () => { video.removeEventListener('seeked', on); res(); };
+    video.addEventListener('seeked', on);
+    video.currentTime = t;
+  });
+}
+
+// ---------- 骨架播放 ----------
+let posePlaying = null;
+$('btn-pose-demo').onclick = () => {
+  if (!window.PREVIZ_POSE_DEMO || !window.PREVIZ_POSE_DEMO.frames.length) {
+    setPose('骨架示例数据未加载'); return;
+  }
+  poseFrames = window.PREVIZ_POSE_DEMO.frames;
+  $('btn-play-pose').disabled = false;
+  $('btn-play-combo').disabled = false;
+  setPose(`已加载骨架示例：${poseFrames.length} 帧(副歌主唱)。点"播放骨架动作"看纯骨架，或"★合体播放"看主唱骨架+伴舞纸片人。`);
+};
+
+$('btn-play-pose').onclick = () => {
+  if (!poseFrames || !poseFrames.length) return;
+  skeletonMode = false;  // 纯骨架：原地播放，不走 Gemini 走位
+  buildSkeleton();
+  skeleton.group.visible = true;
+  // 隐藏平面纸片人，避免遮挡
+  actors.forEach(a => a.visible = false);
+  const dur = poseFrames[poseFrames.length - 1].t;
+  const start = performance.now();
+  setPose('播放骨架动作…');
+  posePlaying = (now) => {
+    let rt = (now - start) / 1000;
+    if (rt >= dur) { rt = dur; posePlaying = null; setPose('骨架播放结束'); actors.forEach(a => a.visible = true); }
+    const fr = nearestPoseFrame(rt);
+    if (fr) updateSkeleton(fr.landmarks);
+    // 复用相机推镜
+    applyCamPreview(Math.min(1, rt / dur));
+  };
+};
+
+$('btn-play-combo').onclick = () => {
+  if (!poseFrames || !poseFrames.length) { setPose('请先"加载骨架示例"或"提取骨架"'); return; }
+  if (!window.PREVIZ_DEMO_TIMELINE) { setPose('时间线示例未加载，请先在拉片里加载示例'); return; }
+  timeline = window.PREVIZ_DEMO_TIMELINE;
+  buildSkeleton();
+  skeletonMode = true;            // 主唱(id1)用骨架走 Gemini 走位，其余伴舞用纸片人
+  skeleton.group.visible = true;
+  renderTimeline(timeline);
+  $('btn-play-timeline').disabled = false;
+  setPose('合体播放中：主唱骨架按副歌动作摆手脚 + 跟 Gemini 走位，4 伴舞用纸片人。');
+  playWholeTimeline();
+};
+
+function nearestPoseFrame(t) {
+  if (!poseFrames.length) return null;
+  let lo = 0, hi = poseFrames.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (poseFrames[mid].t < t) lo = mid + 1; else hi = mid;
+  }
+  return poseFrames[lo];
+}
+
+</script>
+</body>
+</html>
